@@ -25,7 +25,7 @@ case class ParseError(msg: String, path: String = "") {
 
 type Parsed[A] = Either[ParseError, A]
 
-trait Parser[A]:
+trait Parser[+A]:
   self =>
   def parse(s: String): Parsed[A]
 
@@ -33,12 +33,13 @@ trait Parser[A]:
   def map[B](f: A => B): Parser[B] = s => self.parse(s).map(f)
 
   /** Пытается применить текущий парсер, при неудаче — переключается на альтернативный. */
-  infix def or(other: Parser[A]): Parser[A] = s =>
+  infix def or[B >: A](other: Parser[B]): Parser[B] = s =>
     self.parse(s) match
       case Right(value) => Right(value)
       case Left(_)      => other.parse(s)
 
-  def |(other: Parser[A]): Parser[A] = self.or(other)
+  def |[B >: A](other: Parser[B]): Parser[B] = self.or(other)
+
 
 object Parser:
   // ============================================================================

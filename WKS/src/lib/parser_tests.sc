@@ -47,16 +47,14 @@ println("\n=== ТЕСТ 4: Грязные данные, логи и ветвле
 // Типичная задача AoC: парсинг логов безопасности или инструкций реактора, где строки имеют разную структуру
 // Паттерн 1: "toggle x=10, y=20"
 // Паттерн 2: "turn on x=5..12, y=9..10"
-case class ToggleCmd(x: Int, y: Int)
-case class TurnOnCmd(xStart: Int, xEnd: Int, yStart: Int, yEnd: Int)
 
 enum ReactorCommand:
-  case Tgl(c: ToggleCmd)
-  case On(c: TurnOnCmd)
+  case ToggleCmd(x: Int, y: Int)
+  case TurnOnCmd(xStart: Int, xEnd: Int, yStart: Int, yEnd: Int)
 
 // Создаем парсеры для каждого типа инструкций
-val toggleParser = Parser.fromRegex[ToggleCmd]("""toggle x=(\d+), y=(\d+)""".r).map(ReactorCommand.Tgl.apply)
-val turnOnParser = Parser.fromRegex[TurnOnCmd]("""turn on x=(\d+)\.\.(\d+), y=(\d+)\.\.(\d+)""".r).map(ReactorCommand.On.apply)
+val toggleParser = Parser.fromRegex[ReactorCommand.ToggleCmd]("""toggle x=(\d+), y=(\d+)""".r)//.map(ReactorCommand.Tgl.apply)
+val turnOnParser = Parser.fromRegex[ReactorCommand.TurnOnCmd]("""turn on x=(\d+)\.\.(\d+), y=(\d+)\.\.(\d+)""".r)//.map(ReactorCommand.On.apply)
 
 // Объединяем их через `or`
 given reactorParser: Parser[ReactorCommand] = toggleParser or turnOnParser
