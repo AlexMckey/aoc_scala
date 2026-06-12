@@ -6,7 +6,7 @@ import Parser.{*, given}
 // ============================================================================
 
 println("=== ТЕСТ 1: Базовый asRecord для Кортежей ===")
-val simpleTupleParser = Parser.asRecord[(Int, Char, String)](" ")
+val simpleTupleParser = Parser.splitAs[(Int, Char, String)](" ")
 println(simpleTupleParser.parse("-5 F sst")) // Right((-5,F,sst))
 println(simpleTupleParser.parse("-5  F  sst")) // Разные пробелы игнорируются -> Right((-5,F,sst))
 println(simpleTupleParser.parse("-5 FF sst")) // Ошибка типа -> Error at _2: 'FF' is not Char
@@ -26,11 +26,11 @@ type Day5Input = (List[Long], List[DecodeMap])
 
 // Описываем схему через краткие given-цепочки
 given rls: Parser[List[Long]]        = Parser.longs // "семена" выковыриваем числовым пылесосом
-given rmr: Parser[MapRecord]         = Parser.asRecord[MapRecord](" ")
+given rmr: Parser[MapRecord]         = Parser.splitAs[MapRecord](" ")
 given rss: Parser[List[MapRecord]]   = Parser.lines[MapRecord]
-given rdm: Parser[DecodeMap]         = Parser.fromRegex("""(?s)(.+)-to-(.+) map:\n(.+)""".r)
+given rdm: Parser[DecodeMap]         = Parser.matchedAs("""(?s)(.+)-to-(.+) map:\n(.+)""".r)
 given rldm: Parser[List[DecodeMap]]  = Parser.blocks[DecodeMap]
-given ri: Parser[Day5Input]          = Parser.fromRegex[Day5Input]("""(?s)seeds: ([^\n]+)\n\n(.+)""".r)
+given ri: Parser[Day5Input]          = Parser.matchedAs[Day5Input]("""(?s)seeds: ([^\n]+)\n\n(.+)""".r)
 
 val day5Data = "seeds: 79 14 55 13\n\nseed-to-soil map:\n50 98 2\n52 50 48\n\nsoil-to-fertilizer map:\n0 15 37\n37 52 2"
 
@@ -53,8 +53,8 @@ enum ReactorCommand:
   case TurnOnCmd(xStart: Int, xEnd: Int, yStart: Int, yEnd: Int)
 
 // Создаем парсеры для каждого типа инструкций
-val toggleParser = Parser.fromRegex[ReactorCommand.ToggleCmd]("""toggle x=(\d+), y=(\d+)""".r)//.map(ReactorCommand.Tgl.apply)
-val turnOnParser = Parser.fromRegex[ReactorCommand.TurnOnCmd]("""turn on x=(\d+)\.\.(\d+), y=(\d+)\.\.(\d+)""".r)//.map(ReactorCommand.On.apply)
+val toggleParser = Parser.matchedAs[ReactorCommand.ToggleCmd]("""toggle x=(\d+), y=(\d+)""".r)//.map(ReactorCommand.Tgl.apply)
+val turnOnParser = Parser.matchedAs[ReactorCommand.TurnOnCmd]("""turn on x=(\d+)\.\.(\d+), y=(\d+)\.\.(\d+)""".r)//.map(ReactorCommand.On.apply)
 
 // Объединяем их через `or`
 given reactorParser: Parser[ReactorCommand] = toggleParser or turnOnParser

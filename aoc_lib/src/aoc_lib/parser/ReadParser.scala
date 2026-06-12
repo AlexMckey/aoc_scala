@@ -1,8 +1,9 @@
 package aoc_lib.parser
 
+import aoc_lib.aoc_sol.AOCError
+
 import scala.annotation.tailrec
 import scala.compiletime.{constValueTuple, erasedValue, summonInline}
-
 import scala.deriving.Mirror
 import scala.util.matching.Regex
 
@@ -15,15 +16,19 @@ private val NumRegex = """-?\d+"""
 // ============================================================================
 
 /** Контекст ошибки. Автоматически накапливает путь (path) при рекурсивном спуске. */
-case class ParseError(msg: String, path: String = "") {
+case class ParserError(msg: String, path: String = "") {
   override def toString: String =
     if path.isEmpty then s"Error: $msg" else s"Error at $path: $msg"
 
-  def prepend(section: String): ParseError =
+  def prepend(section: String): ParserError =
     copy(path = if path.isEmpty then section else s"$section.$path")
 }
 
-type Parsed[A] = Either[ParseError, A]
+type Parsed[A] = Either[ParserError, A]
+
+extension [A](parsed: Parsed[A])
+  def toEResult: Either[AOCError, A] =
+    parsed.left.map(err => AOCError.ParseError(err.toString))
 
 trait Parser[+A]:
   self =>
@@ -45,25 +50,25 @@ object Parser:
   // ============================================================================
   // 2. БАЗОВЫЕ ПРИМИТИВЫ
   // ============================================================================
-  given Parser[Int]    = s => s.trim.toIntOption.toRight(ParseError(s"'$s' is not Int"))
-  given Parser[Long]   = s => s.trim.toLongOption.toRight(ParseError(s"'$s' is not Long"))
-  given Parser[Double] = s => s.trim.toDoubleOption.toRight(ParseError(s"'$s' is not Double"))
+  given Parser[Int]    = s => s.trim.toIntOption.toRight(ParserError(s"'$s' is not Int"))
+  given Parser[Long]   = s => s.trim.toLongOption.toRight(ParserError(s"'$s' is not Long"))
+  given Parser[Double] = s => s.trim.toDoubleOption.toRight(ParserError(s"'$s' is not Double"))
   given Parser[String] = s => Right(s.trim)
 
   given Parser[BigInt] = s =>
     val trimmed = s.trim
     try Right(BigInt(trimmed))
-    catch case _: NumberFormatException => Left(ParseError(s"'$trimmed' is not BigInt"))
+    catch case _: NumberFormatException => Left(ParserError(s"'$trimmed' is not BigInt"))
 
   given Parser[Boolean] = s =>
     s.trim.toLowerCase match
       case "true"  | "1" => Right(true)
       case "false" | "0" => Right(false)
-      case other   => Left(ParseError(s"'$other' is not Boolean"))
+      case other   => Left(ParserError(s"'$other' is not Boolean"))
 
   /** Мягкий парсер Char: падает только на пустой строке, иначе берет первый символ. */
   given Parser[Char] = s =>
-    if s.isEmpty then Left(ParseError("Cannot parse Char from an empty string"))
+    if s.isEmpty then Left(ParserError("Char on empty string"))
     else Right(s.head)
 
   // ============================================================================
@@ -72,7 +77,7 @@ object Parser:
 
   /** Применяет парсер к каждой строке текста отдельно. */
   def lines[A](using p: Parser[A]): Parser[List[A]] = s =>
-    traverse(s.split(LineSepRegex).map(_.trim).filterNot(_.isEmpty).toList, idx => s"[$idx]")
+    traverse(s.split(LineSepRegex).map(_.trim).filterNot(_.isEmpty).toList, idx => s"Lines[$idx]")
 
   /** Разрезает текст на крупные блоки по двойному переносу строки (\n\n). */
   def blocks[A](using p: Parser[A]): Parser[List[A]] = s =>
@@ -84,18 +89,18 @@ object Parser:
 
   /** Разделяет строку по регулярному выражению в список элементов.
     * По умолчанию фильтрует пустые токены (двойные пробелы и т.д.). */
-  def split[A](regex: String, keepEmpty: Boolean = false)(using p: Parser[A]): Parser[List[A]] = s =>
+  def splitSeq[A](regex: String, keepEmpty: Boolean = false)(using p: Parser[A]): Parser[List[A]] = s =>
     val parts = s.split(regex).map(_.trim)
     val filtered = if keepEmpty then parts else parts.filterNot(_.isEmpty)
-    traverse(filtered.toList, idx => s"[$idx]")
+    traverse(filtered.toList, idx => s"Split[$idx]")
 
   /** Вытаскивает абсолютно ВСЕ совпадения регулярного выражения в список элементов. */
-  def allMatched[A](regex: Regex)(using p: Parser[A]): Parser[List[A]] = s =>
-    traverse(regex.findAllMatchIn(s).map(_.matched).toList, idx => s"[$idx]")
+  def matchedSeq[A](regex: Regex)(using p: Parser[A]): Parser[List[A]] = s =>
+    traverse(regex.findAllMatchIn(s).map(_.matched).toList, idx => s"Match[$idx]")
 
   /** Преобразовывает коллекцию в case class (типы T полей класса должны поддерживать Parse[T])
     * Поля для преобразования выделяются разделителем, также есть возможность оставить пустые поля */
-  inline def asRecord[T <: Product](delim: String, keepEmpty: Boolean = false)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+  inline def splitAs[T <: Product](delim: String, keepEmpty: Boolean = false)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     val parts = s.split(delim).map(_.trim)
     val tokens = if keepEmpty then parts.toList else parts.filterNot(_.isEmpty).toList
@@ -103,10 +108,10 @@ object Parser:
 
   /** Преобразовывает строку в case class (типы T полей класса должны поддерживать Parse[T])
    * Поля для преобразования выделяются регулярным выражением */
-  inline def fromRegex[T <: Product](regex: Regex)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+  inline def matchedAs[T <: Product](regex: Regex)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     regex.unapplySeq(s.trim)
-      .toRight(ParseError(s"Regex did not match input"))
+      .toRight(ParserError(s"Regex did not match input"))
       .flatMap(groups => parseFields[p.MirroredElemTypes](groups, labels))
       .map(p.fromProduct)
   
@@ -114,10 +119,10 @@ object Parser:
   // 5. ВСТРОЕННЫЕ ЧИСЛОВЫЕ ПЫЛЕСОСЫ ДЛЯ АОС
   // ============================================================================
   /** Находит любые целые числа Int (включая отрицательные) в грязном тексте. */
-  def ints: Parser[List[Int]] = allMatched[Int](NumRegex.r)
+  def ints: Parser[List[Int]] = matchedSeq[Int](NumRegex.r)
 
   /** Находит любые целые числа Long (включая отрицательные) в грязном тексте. */
-  def longs: Parser[List[Long]] = allMatched[Long](NumRegex.r)
+  def longs: Parser[List[Long]] = matchedSeq[Long](NumRegex.r)
 
   // ============================================================================
   // ОБХОД КОЛЛЕКЦИЙ ДЛЯ ПРЕОБРАЗОВАНИЯ C[PARSED[T]] => PARSED[C[T]]
@@ -142,7 +147,7 @@ object Parser:
       case _: EmptyTuple => Right(EmptyTuple)
       case _: (t *: ts) =>
         val label = labels.headOption.getOrElse("_")
-        if (data.isEmpty) Left(ParseError(s"Missing field '$label'"))
+        if (data.isEmpty) Left(ParserError(s"Missing field '$label'"))
         else
           for {
             head <- summonInline[Parser[t]].parse(data.head).left.map(_.prepend(label))
