@@ -135,20 +135,22 @@ object Output:
     println("=" * SeparatorLength)
     println(s"$CYAN*** Advent of Code $year - $RealRunsTitle ***$RESET")
     println()
-    println(s"$BOLD| Day | Alt | Title                    | Correct | Parse Time | Part1 Result | Part2 Result | Memory Used |$RESET")
-    println(s"$BOLD|-----|-----|--------------------------|---------|------------|--------------|--------------|-------------|$RESET")
+    println(s"$BOLD| Day | Alt | Title                    | Correct | Total Time | Memory Used | Part1 Result | Part2 Result |$RESET")
+    println(s"$BOLD|-----|-----|--------------------------|---------|------------|-------------|--------------|--------------|$RESET")
+
 
     results.foreach: result =>
       val dayStr = padLeft(result.id.day.toString, 3)
       val altStr = padRight(result.id.altId.take(3), 3)
       val titleStr = padRight(result.id.title.take(24), 24)
       val isCorrect = padCenter(formatStatusMark(result.res1, result.res2), 7)
-      val parseMs = result.parsing.executionTime.toDouble / 1000000
-      val parseTimeStr = padLeft(f"$parseMs%.2fms", 10)
+      val totalTime = result.parsing.executionTime + result.res1.performance.executionTime + result.res2.performance.executionTime
+      val totalTimeStr = padLeft(formatPlainTime(totalTime), 10)
       val part1Str = padLeft(formatTableResult(result.res1), 12)
       val part2Str = padLeft(formatTableResult(result.res2), 12)
 
       val maxMemory = List(
+
         result.parsing.memoryUsage,
         result.res1.performance.memoryUsage,
         result.res2.performance.memoryUsage
@@ -158,11 +160,17 @@ object Output:
         if memoryMb >= 1 then padLeft(f"$memoryMb%.2fMB", 11)
         else padLeft(f"${memoryMb * 1024}%.0fKB", 11)
 
-      println(s"| $dayStr | $altStr | $titleStr | $isCorrect | $parseTimeStr | $part1Str | $part2Str | $memoryStr |")
+      println(s"| $dayStr | $altStr | $titleStr | $isCorrect | $totalTimeStr | $memoryStr | $part1Str | $part2Str |")
+
     println()
 
   private def formatTableResult(part: PartResult): String =
     s"$GREEN$BOLD${plainResult(part).take(12)}$RESET"
+
+  private def formatPlainTime(timeNanos: Long): String =
+    val ms = timeNanos.toDouble / 1000000
+    if ms > 1000 then f"${ms / 1000}%.2fs" else f"$ms%.2fms"
+
 
   private def padRight(value: String, width: Int): String =
     value + " " * math.max(0, width - visibleLength(value))
