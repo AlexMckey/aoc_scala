@@ -1,29 +1,27 @@
 package aoc_lib.parser
 
-import cats.implicits.*
+import scala.annotation.tailrec
 import scala.compiletime.{constValueTuple, erasedValue, summonInline}
+
 import scala.deriving.Mirror
 import scala.util.matching.Regex
 
-private val EmptyPath = ""
-private val PathSeparator = "."
-private val LineSeparatorRegex = "\\r?\\n"
-private val BlockSeparatorRegex = "(?:\\r?\\n){2}"
-private val SignedIntegerRegex = """-?\d+"""
+private val LineSepRegex = "\\r?\\n"
+private val BlockSepRegex = "(?:\\r?\\n){2}"
+private val NumRegex = """-?\d+"""
 
 // ============================================================================
 // 1. СТРУКТУРА ОШИБОК И БАЗОВЫЙ ТИП ПАРСЕРА
 // ============================================================================
 
 /** Контекст ошибки. Автоматически накапливает путь (path) при рекурсивном спуске. */
-case class ParseError(msg: String, path: String = EmptyPath) {
+case class ParseError(msg: String, path: String = "") {
   override def toString: String =
     if path.isEmpty then s"Error: $msg" else s"Error at $path: $msg"
 
   def prepend(section: String): ParseError =
-    copy(path = if path.isEmpty then section else s"$section$PathSeparator$path")
+    copy(path = if path.isEmpty then section else s"$section.$path")
 }
-
 
 type Parsed[A] = Either[ParseError, A]
 
@@ -73,43 +71,37 @@ object Parser:
 
   /** Применяет парсер к каждой строке текста отдельно. */
   def lines[A](using p: Parser[A]): Parser[List[A]] = s =>
-    s.split(LineSeparatorRegex).map(_.trim).filterNot(_.isEmpty).toList.zipWithIndex.traverse { case (item, idx) =>
-      p.parse(item).leftMap(_.prepend(s"[$idx]"))
-    }
+    traverse(s.split(LineSepRegex).map(_.trim).filterNot(_.isEmpty).toList, idx => s"[$idx]")
 
   /** Разрезает текст на крупные блоки по двойному переносу строки (\n\n). */
   def blocks[A](using p: Parser[A]): Parser[List[A]] = s =>
-    s.split(BlockSeparatorRegex).map(_.trim).filterNot(_.isEmpty).toList.zipWithIndex.traverse { case (item, idx) =>
-      p.parse(item).leftMap(_.prepend(s"Block[$idx]"))
-    }
-
+    traverse(s.split(BlockSepRegex).map(_.trim).filterNot(_.isEmpty).toList, idx => s"Block[$idx]")
 
   // ============================================================================
   // 4. ГЛАВНЫЕ МЕТОДЫ РАЗБОРА СТРОК И ДЕРИВАЦИИ
   // ============================================================================
 
   /** Разделяет строку по регулярному выражению в список элементов.
-   * По умолчанию фильтрует пустые токены (двойные пробелы и т.д.).
-   */
+    * По умолчанию фильтрует пустые токены (двойные пробелы и т.д.). */
   def split[A](regex: String, keepEmpty: Boolean = false)(using p: Parser[A]): Parser[List[A]] = s =>
     val parts = s.split(regex).map(_.trim)
     val filtered = if keepEmpty then parts else parts.filterNot(_.isEmpty)
-    filtered.toList.zipWithIndex.traverse { case (item, idx) =>
-      p.parse(item).leftMap(_.prepend(s"[$idx]"))
-    }
+    traverse(filtered.toList, idx => s"[$idx]")
 
   /** Вытаскивает абсолютно ВСЕ совпадения регулярного выражения в список элементов. */
   def allMatched[A](regex: Regex)(using p: Parser[A]): Parser[List[A]] = s =>
-    regex.findAllMatchIn(s).map(_.matched).toList.zipWithIndex.traverse { case (item, idx) =>
-      p.parse(item).leftMap(_.prepend(s"[$idx]"))
-    }
+    traverse(regex.findAllMatchIn(s).map(_.matched).toList, idx => s"[$idx]")
 
+  /** Преобразовывает коллекцию в case class (типы T полей класса должны поддерживать Parse[T])
+    * Поля для преобразования выделяются разделителем, также есть возможность оставить пустые поля */
   inline def asRecord[T <: Product](delim: String, keepEmpty: Boolean = false)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     val parts = s.split(delim).map(_.trim)
     val tokens = if keepEmpty then parts.toList else parts.filterNot(_.isEmpty).toList
     parseFields[p.MirroredElemTypes](tokens, labels).map(p.fromProduct)
 
+  /** Преобразовывает строку в case class (типы T полей класса должны поддерживать Parse[T])
+   * Поля для преобразования выделяются регулярным выражением */
   inline def fromRegex[T <: Product](regex: Regex)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     regex.unapplySeq(s.trim)
@@ -120,13 +112,26 @@ object Parser:
   // ============================================================================
   // 5. ВСТРОЕННЫЕ ЧИСЛОВЫЕ ПЫЛЕСОСЫ ДЛЯ АОС
   // ============================================================================
-
   /** Находит любые целые числа Int (включая отрицательные) в грязном тексте. */
-  def ints: Parser[List[Int]] = allMatched[Int](SignedIntegerRegex.r)
+  def ints: Parser[List[Int]] = allMatched[Int](NumRegex.r)
 
   /** Находит любые целые числа Long (включая отрицательные) в грязном тексте. */
-  def longs: Parser[List[Long]] = allMatched[Long](SignedIntegerRegex.r)
+  def longs: Parser[List[Long]] = allMatched[Long](NumRegex.r)
 
+  // ============================================================================
+  // ОБХОД КОЛЛЕКЦИЙ ДЛЯ ПРЕОБРАЗОВАНИЯ C[PARSED[T]] => PARSED[C[T]]
+  // ============================================================================
+  private def traverse[A](items: List[String], context: Int => String)(using p: Parser[A]): Parsed[List[A]] =
+    @tailrec
+    def loop(remaining: List[(String, Int)], parsed: List[A]): Parsed[List[A]] =
+      remaining match
+        case Nil => Right(parsed.reverse)
+        case (item, idx) :: tail =>
+          p.parse(item).left.map(_.prepend(context(idx))) match
+            case Right(value) => loop(tail, value :: parsed)
+            case Left(error)  => Left(error)
+
+    loop(items.zipWithIndex, Nil)
 
   // ============================================================================
   // PRIVATE МАКРОС-ХЕЛПЕР ДЛЯ СБОРКИ ПОЛЕЙ ТИПОВ
@@ -139,7 +144,6 @@ object Parser:
         if (data.isEmpty) Left(ParseError(s"Missing field '$label'"))
         else
           for {
-            head <- summonInline[Parser[t]].parse(data.head).leftMap(_.prepend(label))
+            head <- summonInline[Parser[t]].parse(data.head).left.map(_.prepend(label))
             tail <- parseFields[ts](data.tail, labels.tail)
           } yield head *: tail
-
