@@ -100,20 +100,35 @@ object Parser:
 
   /** Преобразовывает коллекцию в case class (типы T полей класса должны поддерживать Parse[T])
     * Поля для преобразования выделяются разделителем, также есть возможность оставить пустые поля */
-  inline def splitAs[T <: Product](delim: String, keepEmpty: Boolean = false)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+//  inline def splitAs[T <: Product](delim: String, keepEmpty: Boolean = false)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+//    val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
+//    val parts = s.split(delim).map(_.trim)
+//    val tokens = if keepEmpty then parts.toList else parts.filterNot(_.isEmpty).toList
+//    parseFields[p.MirroredElemTypes](tokens, labels).map(p.fromProduct)
+
+  inline def splitAs[T](delim: String, keepEmpty: Boolean = false)(using p: scala.deriving.Mirror.Of[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     val parts = s.split(delim).map(_.trim)
     val tokens = if keepEmpty then parts.toList else parts.filterNot(_.isEmpty).toList
-    parseFields[p.MirroredElemTypes](tokens, labels).map(p.fromProduct)
+    // Кастуем Mirror к ProductOf, так как на этапе рантайма сборка из кортежа эквивалентна
+    val prodMirror = p.asInstanceOf[scala.deriving.Mirror.ProductOf[T]]
+    parseFields[p.MirroredElemTypes](tokens, labels).map(prodMirror.fromProduct)
 
   /** Преобразовывает строку в case class (типы T полей класса должны поддерживать Parse[T])
    * Поля для преобразования выделяются регулярным выражением */
-  inline def matchedAs[T <: Product](regex: Regex)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+//  inline def matchedAs[T <: Product](regex: Regex)(using p: Mirror.ProductOf[T]): Parser[T] = s =>
+//    val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
+//    regex.unapplySeq(s.trim)
+//      .toRight(ParserError(s"Regex did not match input"))
+//      .flatMap(groups => parseFields[p.MirroredElemTypes](groups, labels))
+//      .map(p.fromProduct)
+
+  inline def matchedAs[T](regex: Regex)(using p: scala.deriving.Mirror.Of[T]): Parser[T] = s =>
     val labels = constValueTuple[p.MirroredElemLabels].productIterator.toList.map(_.toString)
     regex.unapplySeq(s.trim)
       .toRight(ParserError(s"Regex did not match input"))
       .flatMap(groups => parseFields[p.MirroredElemTypes](groups, labels))
-      .map(p.fromProduct)
+      .map(p.asInstanceOf[scala.deriving.Mirror.ProductOf[T]].fromProduct)
   
   // ============================================================================
   // 5. ВСТРОЕННЫЕ ЧИСЛОВЫЕ ПЫЛЕСОСЫ ДЛЯ АОС
