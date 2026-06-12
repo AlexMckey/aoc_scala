@@ -16,14 +16,10 @@ private[aoc_sol] object RunSupport:
       .map(_ => AOCError.RuntimeError(s"Day ${solution.id.day}: Error running solution!!!"))
 
   def failedResult(solution: AoCSol[?], error: AOCError): SolutionResult =
-    val expected = realExpected(solution)
     SolutionResult(
       id = solution.id,
       parsing = PerformanceMetrics.zero,
-      res1 = PartResult(1, PerformanceMetrics.zero, Left(error), expected.part1),
-      res2 = PartResult(2, PerformanceMetrics.zero, Left(error), expected.part2),
+      res1 = PartResult(1, PerformanceMetrics.zero, Left(error), solution.Expected.part1),
+      res2 = PartResult(2, PerformanceMetrics.zero, Left(error), solution.Expected.part2),
       isTestCase = false
     )
-
-  def realExpected(solution: AoCSol[?]): ExpectedResult =
-    solution.tests.find(!_.isTestCase).map(_.expected).getOrElse(ExpEmpty)

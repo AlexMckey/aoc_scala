@@ -1,7 +1,7 @@
 package year2025.day01
 
 import year2025.Year2025Day
-import aoc_lib.aoc_sol.{EResult, TestCase}
+import aoc_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
 import TestCase.RealCase
 import aoc_lib.parser.Parser
 import aoc_lib.impl.EitherOps.toRight
@@ -37,12 +37,13 @@ object Day01 extends Year2025Day[Input](1, "Secret Entrance"):
     countCrosses(rots).toRight
     //countZeros(rots.flatMap(rot => List.fill(rot.abs)(rot.sign))).toRight //simple
 
-  override val tests: List[TestCase] = List(
+  override val Tests: List[TestCase] = List(
     TestCase("Test1", "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82", Some(3) -> Some(6)),
     TestCase("Test2", "R1000", Some(0) -> Some(10)),
     TestCase("Test3", "L1000", Some(0) -> Some(10)),
-    RealCase(Some(1180) -> Some(6892))
   )
+
+  override val Expected: ExpectedResult = Some(1180) -> Some(6892)
 
 @main def run(): Unit = Day01.runStandalone
 

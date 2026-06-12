@@ -1,7 +1,7 @@
 package year2025.day02
 
 import year2025.Year2025Day
-import aoc_lib.aoc_sol.{EResult, TestCase}
+import aoc_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
 import TestCase.RealCase
 import aoc_lib.impl.EitherOps.toRight
 import aoc_lib.parser.Parser
@@ -43,10 +43,11 @@ object Day02 extends Year2025Day[DataType](2, "Gift Shop"):
   override def part2(ranges: DataType): EResult =
     allInvalidIds.filter(id => ranges.exists(_.contains(id))).sum.toRight
 
-  override val tests: List[TestCase] = List(
-    TestCase("Test1", "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124", Some(1227775554L) -> Some(4174379265L)),
-    RealCase(Some(30323879646L) -> Some(43872163557L))
+  override val Tests: List[TestCase] = List(
+    TestCase("Test1", "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124", Some(1227775554L) -> Some(4174379265L))
   )
+
+  override val Expected: ExpectedResult = Some(30323879646L) -> Some(43872163557L)
 
 @main def run(): Unit = Day02.runStandalone
 
