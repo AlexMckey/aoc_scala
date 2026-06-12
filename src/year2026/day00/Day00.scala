@@ -3,7 +3,6 @@ package year2026.day00
 import year2026.Year2026Day
 import aoc_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
 import aoc_lib.parser.Parser
-import TestCase.RealCase
 import aoc_lib.impl.EitherOps.toRight
 
 given Parser[List[Int]] = Parser.ints

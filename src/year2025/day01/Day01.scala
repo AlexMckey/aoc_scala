@@ -2,7 +2,6 @@ package year2025.day01
 
 import year2025.Year2025Day
 import aoc_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import TestCase.RealCase
 import aoc_lib.parser.Parser
 import aoc_lib.impl.EitherOps.toRight
 import aoc_lib.impl.IntOps.%%
