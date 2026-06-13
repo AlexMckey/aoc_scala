@@ -1,4 +1,4 @@
-package aoc_lib.common
+package aoc_lib.impl
 
 // Использование памяти в мегабайтах
 extension (memory: Long)

@@ -1,6 +1,6 @@
 package aoc_lib.aoc_sol
 
-import aoc_lib.common.inMB
+import aoc_lib.impl.inMB
 import aoc_lib.aoc_sol.AOCError
 
 import scala.Console.{BLACK_B, BLUE, BOLD, CYAN, GREEN, MAGENTA, RED, RESET, WHITE, YELLOW}

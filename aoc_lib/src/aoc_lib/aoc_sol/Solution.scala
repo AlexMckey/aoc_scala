@@ -1,8 +1,8 @@
 package aoc_lib.aoc_sol
 
 import aoc_lib.parser.{Parsed, Parser, toEResult}
-import aoc_lib.common.timeAndMemory
 import aoc_lib.aoc_sol.Output.{printError, printReal, printTest}
+import aoc_lib.impl.timeAndMemory
 
 import scala.Console.*
 
