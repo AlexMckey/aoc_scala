@@ -1,0 +1,37 @@
+package build
+
+import mill._, scalalib._
+
+trait CommonScalaModule extends ScalaModule {
+  def scalaVersion = "3.8.4"
+
+  def scalacOptions = Seq(
+    "-deprecation",
+    "-feature",
+    "-unchecked",
+    "-encoding",
+    "UTF-8"
+  )
+}
+
+object `mckey-lib` extends CommonScalaModule {
+  def mvnDeps = Seq(mvn"org.scala-lang.modules::scala-parallel-collections:1.2.0")
+
+  object test extends ScalaTests with TestModule.Utest {
+    def mvnDeps = Seq(mvn"com.lihaoyi::utest:0.10.0-RC1")
+  }
+}
+
+object `aoc-app` extends CommonScalaModule {
+  def moduleDeps = Seq(`mckey-lib`)
+  def mvnDeps = Seq(mvn"tools.aqua:z3-turnkey:4.14.1")
+
+  object test extends ScalaTests with TestModule.Utest {
+    def mvnDeps = Seq(mvn"com.lihaoyi::utest:0.10.0-RC1")
+  }
+}
+
+object wks extends CommonScalaModule {
+  def moduleDeps = Seq(`mckey-lib`)
+  def mvnDeps = Seq(mvn"org.scala-lang.modules::scala-parallel-collections:1.2.0")
+}
