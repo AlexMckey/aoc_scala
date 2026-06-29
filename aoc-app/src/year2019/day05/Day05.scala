@@ -14,7 +14,7 @@ object Day05 extends Year2019Day[Input](5, "Sunny with a Chance of Asteroids"):
 
   private def diagnosticCode(program: Input, input: Long): EResult =
     val computer = IntcodeComputer(program)
-    computer.run(List(input))
+    computer.run(input)
     computer.drainOutput().last.toRight
 
   override def part1(program: Input): EResult =
@@ -75,6 +75,6 @@ object Day05 extends Year2019Day[Input](5, "Sunny with a Chance of Asteroids"):
 //
 //=== Running on Real Data ===
 //Year 2019 Day 05: Sunny with a Chance of Asteroids
-//     Parse : [ 7.53ms |  372,42KB ]
-// [V] Part 1: [ 3.05ms |  223,45KB ] -> 7259358
-// [V] Part 2: [ 2.57ms |  149,00KB ] -> 11826654
+//     Parse : [ 6.87ms |  372,41KB ]
+// [V] Part 1: [ 3.77ms |  223,45KB ] -> 7259358
+// [V] Part 2: [ 2.00ms |  148,98KB ] -> 11826654

@@ -13,12 +13,12 @@ object Day07 extends Year2019Day[Program](7, "Amplification Circuit"):
   private def init(program: Program, phaseSettings: IndexedSeq[Int]): IndexedSeq[IntcodeComputer] =
     phaseSettings.map: phase =>
       val computer = IntcodeComputer(program)
-      computer.run(List(phase.toLong))
+      computer.run(phase.toLong)
       computer
 
   private def run(signal: Long, amplifiers: IndexedSeq[IntcodeComputer]): Long =
     amplifiers.foldLeft(signal): (nextSignal, amplifier) =>
-      amplifier.runUntilOutput(List(nextSignal)) match
+      amplifier.runUntilOutput(nextSignal) match
         case RunResult.Output(value) => value
         case RunResult.Stopped(_)    => nextSignal
 
@@ -97,6 +97,6 @@ object Day07 extends Year2019Day[Program](7, "Amplification Circuit"):
 //
 //=== Running on Real Data ===
 //Year 2019 Day 07: Amplification Circuit
-//     Parse : [ 4.67ms |  620,77KB ]
-// [V] Part 1: [ 35.5ms |    2,45MB ] -> 422858
-// [V] Part 2: [ 51.4ms | 1001,13KB ] -> 14897241
+//     Parse : [ 5.09ms |  620,48KB ]
+// [V] Part 1: [ 34.7ms |    2,31MB ] -> 422858
+// [V] Part 2: [ 32.9ms |  850,26KB ] -> 14897241

@@ -12,7 +12,7 @@ object Day09 extends Year2019Day[Program](9, "Sensor Boost"):
 
   private def boostCode(program: Program, input: Long): Long =
     val computer = IntcodeComputer(program)
-    computer.run(List(input))
+    computer.run(input)
     computer.drainOutput().last
 
   override def part1(program: Program): EResult =
@@ -57,6 +57,6 @@ object Day09 extends Year2019Day[Program](9, "Sensor Boost"):
 //
 //=== Running on Real Data ===
 //Year 2019 Day 09: Sensor Boost
-//     Parse : [ 11.5ms |  746,09KB ]
-// [V] Part 1: [ 5.48ms |  447,66KB ] -> 2427443564
-// [V] Part 2: [ 65.5ms |   18,79MB ] -> 87221
+//     Parse : [ 13.2ms |  950,91KB ]
+// [V] Part 1: [ 5.91ms |  447,66KB ] -> 2427443564
+// [V] Part 2: [ 71.3ms |   18,20MB ] -> 87221

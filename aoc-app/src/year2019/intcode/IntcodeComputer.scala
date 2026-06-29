@@ -107,6 +107,9 @@ final class IntcodeComputer(program: Program):
 
       innerState
 
+  def run(input: Value): IntcodeState =
+    run(List(input))
+
   def runUntilOutput(inputs: IterableOnce[Value] = Nil): RunResult =
     addInput(inputs)
 
@@ -123,6 +126,9 @@ final class IntcodeComputer(program: Program):
       innerState match
         case Halted | InputSuspended => RunResult.Stopped(innerState)
         case Running        => throw IntcodeException("Unexpected running state after runUntilOutput")
+
+  def runUntilOutput(input: Value): RunResult =
+    runUntilOutput(List(input))
 
   private def step(): Option[Value] =
     val instruction = read(ip)

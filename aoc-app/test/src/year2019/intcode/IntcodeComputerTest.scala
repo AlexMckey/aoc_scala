@@ -30,7 +30,7 @@ object IntcodeComputerTest extends TestSuite:
       assert(computer.run() == IntcodeState.InputSuspended)
       assert(computer.isWaitingForInput)
 
-      assert(computer.run(List(42L)) == IntcodeState.Halted)
+      assert(computer.run(42L) == IntcodeState.Halted)
       assert(computer.drainOutput() == Vector(42L))
       assert(computer.drainOutput().isEmpty)
     }
@@ -39,7 +39,7 @@ object IntcodeComputerTest extends TestSuite:
       val computer = IntcodeComputer(Vector(3, 0, 4, 0, 99))
 
       assert(computer.runUntilOutput() == RunResult.Stopped(IntcodeState.InputSuspended))
-      assert(computer.runUntilOutput(List(7L)) == RunResult.Output(7L))
+      assert(computer.runUntilOutput(7L) == RunResult.Output(7L))
       assert(computer.readOutput() == Some(7L))
       assert(computer.runUntilOutput() == RunResult.Stopped(IntcodeState.Halted))
       assert(computer.runUntilOutput() == RunResult.Stopped(IntcodeState.Halted))
@@ -76,7 +76,7 @@ object IntcodeComputerTest extends TestSuite:
       val computer = IntcodeComputer(Vector(103, 0, 99))
 
       val error = caught[IntcodeException] {
-        computer.run(List(1L))
+        computer.run(1L)
       }
 
       assert(error.getMessage == "Immediate mode cannot write at address 0")

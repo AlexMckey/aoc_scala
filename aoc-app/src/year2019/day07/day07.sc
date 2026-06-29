@@ -15,7 +15,7 @@ def parse(raw: String): Program =
 
 def runOnce(signal: Long, amplifiers: IndexedSeq[IntcodeComputer]): Long =
   amplifiers.foldLeft(signal): (nextSignal, amplifier) =>
-    amplifier.runUntilOutput(List(nextSignal)) match
+    amplifier.runUntilOutput(nextSignal) match
       case RunResult.Output(value) => value
       case RunResult.Stopped(_)    => nextSignal
 
@@ -24,7 +24,7 @@ def runWithFeedback(signal: Long, amplifiers: IndexedSeq[IntcodeComputer]): Long
 
   while amplifiers.last.state != IntcodeState.Halted do
     amplifiers.foreach: amplifier =>
-      amplifier.runUntilOutput(List(currentSignal)) match
+      amplifier.runUntilOutput(currentSignal) match
         case RunResult.Output(value) =>
           currentSignal = value
         case RunResult.Stopped(_) =>
