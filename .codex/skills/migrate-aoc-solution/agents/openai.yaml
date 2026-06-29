@@ -1,0 +1,4 @@
+interface:
+  display_name: "Migrate AoC Solution"
+  short_description: "Migrate legacy AoC solutions to current APIs"
+  default_prompt: "Use $migrate-aoc-solution to migrate an old Advent of Code solution into the current Scala workspace."

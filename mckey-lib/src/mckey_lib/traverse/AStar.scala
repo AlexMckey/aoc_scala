@@ -1,0 +1,83 @@
+package mckey_lib.traverse
+
+import mckey_lib.NeighborsWithCost
+
+import scala.collection.mutable
+
+final class AStar[A](val start: A,
+                     val target: A,
+                     private val neighbors: NeighborsWithCost[A],
+                     private val heuristic: (A, A) => Int):
+
+  private final case class Entry(node: A, cost: Int, estimatedTotalCost: Int)
+
+  private given Ordering[Entry] with
+    override def compare(left: Entry, right: Entry): Int =
+      val byEstimate = Integer.compare(right.estimatedTotalCost, left.estimatedTotalCost)
+      if byEstimate != 0 then byEstimate
+      else Integer.compare(left.cost, right.cost)
+
+  private final case class RunResult(found: Option[(A, Int)],
+                                     bestCost: mutable.Map[A, Int],
+                                     cameFrom: Option[mutable.Map[A, A]])
+
+  private def addCost(current: Int, edge: Int): Int =
+    require(edge >= 0, s"A* requires non-negative edge costs, got $edge")
+    Math.addExact(current, edge)
+
+  private def estimate(node: A, cost: Int): Int =
+    Math.addExact(cost, heuristic(node, target))
+
+  private def run(stopAtTarget: Boolean, trackParents: Boolean): RunResult =
+    val bestCost = mutable.Map[A, Int](start -> 0)
+    val cameFrom = Option.when(trackParents)(mutable.Map.empty[A, A])
+    val toVisit = mutable.PriorityQueue(Entry(start, 0, estimate(start, 0)))
+    var found = Option.empty[(A, Int)]
+
+    while toVisit.nonEmpty && found.isEmpty do
+      val entry = toVisit.dequeue()
+
+      if bestCost.get(entry.node).contains(entry.cost) then
+        if stopAtTarget && entry.node == target then
+          found = Some(entry.node -> entry.cost)
+        else
+          for (neighbor, edgeCost) <- neighbors(entry.node) do
+            val candidate = addCost(entry.cost, edgeCost)
+            if bestCost.get(neighbor).forall(candidate < _) then
+              bestCost(neighbor) = candidate
+              cameFrom.foreach(_(neighbor) = entry.node)
+              toVisit.enqueue(Entry(neighbor, candidate, estimate(neighbor, candidate)))
+
+    RunResult(found, bestCost, cameFrom)
+
+  def search: Option[(A, Int)] =
+    run(stopAtTarget = true, trackParents = false).found
+
+  def findPath: List[A] =
+    val result = run(stopAtTarget = true, trackParents = true)
+    (result.found, result.cameFrom) match
+      case (Some((foundTarget, _)), Some(cameFrom)) =>
+        Search.reconstructPath(foundTarget, cameFrom)
+      case _ => Nil
+
+  def findPathWithCost: List[(A, Int)] =
+    val result = run(stopAtTarget = true, trackParents = true)
+    (result.found, result.cameFrom) match
+      case (Some((foundTarget, _)), Some(cameFrom)) =>
+        Search.withCosts(Search.reconstructPath(foundTarget, cameFrom), result.bestCost)
+      case _ => Nil
+
+  def traverse: Map[A, Int] =
+    run(stopAtTarget = false, trackParents = false).bestCost.toMap
+
+  def traverseToTarget: Map[A, Int] =
+    run(stopAtTarget = true, trackParents = false).bestCost.toMap
+
+end AStar
+
+object AStar:
+  def apply[A](start: A,
+               target: A,
+               neighbors: NeighborsWithCost[A],
+               heuristic: (A, A) => Int): AStar[A] =
+    new AStar(start, target, neighbors, heuristic)

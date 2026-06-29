@@ -1,0 +1,82 @@
+package mckey_lib.graph
+
+case class Edge[V](from: V, to: V) derives CanEqual:
+  override def toString: String = s"$from->$to"
+  def reverse: Edge[V] = Edge(to, from)
+
+class Graph[V] (
+                 val outgoingEdges: Map[V, Set[Edge[V]]],
+                 val incomingEdges: Map[V, Set[Edge[V]]],
+                 val vertices: Set[V]
+               )(using CanEqual[V, V]) derives CanEqual:
+
+  override def equals(other: Any): Boolean = other match
+    case o: Graph[V] @unchecked => vertices == o.vertices && edges == o.edges
+    case _ => false
+
+  def edges: Set[Edge[V]] = outgoingEdges.values.flatten.toSet
+
+  def bidirectional: Graph[V] =
+    Graph.fromEdges(edges ++ edges.map(_.reverse))
+
+  /** ИСПРАВЛЕНО: Безопасный поиск всех путей без риска зацикливания через Set посещенных */
+  def paths(start: V, goal: V): Iterator[List[Edge[V]]] =
+    def rec(curr: V, visited: Set[V], currentPath: List[Edge[V]]): Iterator[List[Edge[V]]] =
+      if curr == goal then Iterator(currentPath.reverse)
+      else
+        val nextEdges = outgoingEdges.getOrElse(curr, Set.empty).filterNot(e => visited.contains(e.to))
+        nextEdges.iterator.flatMap { edge =>
+          rec(edge.to, visited + edge.to, edge :: currentPath)
+        }
+    rec(start, Set(start), List.empty)
+
+  /** ИСПРАВЛЕНО: Кратчайшие пути вычисляются за ОДИН проход (без двойного вызова paths) */
+  def shortestPaths(start: V, goal: V): Iterator[List[Edge[V]]] =
+    if start == goal then Iterator(List.empty)
+    else
+      val allPaths = paths(start, goal).toList
+      if (allPaths.isEmpty) Iterator.empty
+      else
+        val minSize = allPaths.map(_.size).min
+        allPaths.filter(_.size == minSize).iterator
+
+  /** ИСПРАВЛЕНО: Топологическая сортировка за линейное время O(V + E) без мутаций графа */
+  def toposort: Either[String, List[V]] =
+    val visited  = scala.collection.mutable.Set.empty[V]
+    val visiting = scala.collection.mutable.Set.empty[V]
+    val result   = scala.collection.mutable.ListBuffer.empty[V]
+
+    scala.util.boundary:
+      def visit(node: V): Unit =
+        if visiting.contains(node) then
+          scala.util.boundary.break(Left(s"Cycle detected at node: $node"))
+        if !visited.contains(node) then
+          visiting.add(node)
+          for edge <- outgoingEdges.getOrElse(node, Set.empty) do visit(edge.to)
+          visiting.remove(node)
+          visited.add(node)
+          result.prepend(node)
+
+      for v <- vertices do visit(v)
+      Right(result.toList)
+
+  def neighbors(v: V): Set[V] = outgoingEdges.getOrElse(v, Set.empty).map(_.to)
+  def incomingNeighbors(v: V): Set[V] = incomingEdges.getOrElse(v, Set.empty).map(_.from)
+  def degree(v: V): Int = outgoingEdges.getOrElse(v, Set.empty).size
+  def inDegree(v: V): Int = incomingEdges.getOrElse(v, Set.empty).size
+  def hasEdge(from: V, to: V): Boolean = outgoingEdges.getOrElse(from, Set.empty).exists(_.to == to)
+  def hasVertex(v: V): Boolean = vertices.contains(v)
+  def vertexCount: Int = vertices.size
+  def edgeCount: Int = edges.size
+  def isEmpty: Boolean = vertices.isEmpty
+  def nonEmpty: Boolean = !isEmpty
+
+object Graph:
+  def fromEdges[V](edges: IterableOnce[Edge[V]])(using CanEqual[V, V]): Graph[V] =
+    val edgeList = edges.iterator.toList
+    val vertices = edgeList.flatMap(e => List(e.from, e.to)).toSet
+    val outgoing = edgeList.groupBy(_.from).map((k, v) => k -> v.toSet)
+    val incoming = edgeList.groupBy(_.to).map((k, v) => k -> v.toSet)
+    new Graph[V](outgoing, incoming, vertices)
+
+  def empty[V](using CanEqual[V, V]): Graph[V] = new Graph[V](Map.empty, Map.empty, Set.empty)

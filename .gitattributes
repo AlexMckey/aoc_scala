@@ -1,0 +1,8 @@
+* text=auto
+
+*.scala text working-tree-encoding=UTF-8
+*.sc text working-tree-encoding=UTF-8
+*.mill text working-tree-encoding=UTF-8
+*.sbt text working-tree-encoding=UTF-8
+*.md text working-tree-encoding=UTF-8
+*.xml text working-tree-encoding=UTF-8

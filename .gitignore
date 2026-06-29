@@ -1,23 +1,32 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# Build output
+/out/
+/target/
+/build/
+/.bloop/
+**/.bsp/
+/.metals/
+**/.scala-build/
+/.mill/
+/mill-out/
+/project/project/
+/project/target/
 
-### IntelliJ IDEA ###
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
+# IDE files
+/.idea/
+/.vscode/
+/*.iml
+/**/*.iml
 
-### VS Code ###
-.vscode/
+# Local dependency jars: managed by Mill
+/lib/
 
-### Scala ###
-.bsp/
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
 
-### libs ###
-lib/
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
