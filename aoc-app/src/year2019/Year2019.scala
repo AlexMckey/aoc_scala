@@ -16,6 +16,7 @@ import year2019.day08linear.Day08 as Day08Linear
 import year2019.day09.Day09
 import year2019.day10.Day10
 import year2019.day10rotating.Day10Rotating
+import year2019.day11.Day11
 
 val YEAR = 2019
 
@@ -41,6 +42,7 @@ object Year2019 extends YearRunner(YEAR, defaultConfig):
       Day09,
       Day10,
       Day10Rotating,
+      Day11,
     )
 
   @main def main(): Unit = runAll()
