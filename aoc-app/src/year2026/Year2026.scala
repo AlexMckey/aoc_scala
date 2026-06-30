@@ -10,7 +10,7 @@ abstract class Year2026Day[Input](day: Int, title: String = "", alt: String = ""
                                  (using override val parser: Parser[Input])
   extends AoCSol[Input] { val id = SolId(YEAR, day, title, alt) }
 
-object Year2023 extends YearRunner(YEAR, defaultConfig):
+object Year2026 extends YearRunner(YEAR, defaultConfig):
   override def solutions: List[AoCSol[?]] =
     List(
       Day00,
