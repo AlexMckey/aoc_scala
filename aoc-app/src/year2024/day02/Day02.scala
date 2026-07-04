@@ -10,9 +10,6 @@ type Report = List[Int]
 type Input = List[Report]
 
 given reportParser: Parser[Report] = Parser.splitSeq[Int]("""\s+""")
-  .flatMap:
-    case Nil    => Left(ParserError("Report must contain at least one level"))
-    case levels => Right(levels)
 given parser: Parser[Input] = Parser.nonEmptyLines
 
 object Day02 extends Year2024Day[Input](2, "Red-Nosed Reports"):
