@@ -144,6 +144,12 @@ Register every primary and alternative solution in `YearYYYY.solutions`. Keep re
 
 Prefer parser composition over overriding `AoCSol.parse`.
 
+Keep production solution parsers concise. Do not add extra validation branches,
+custom parser errors, or defensive error messages to the main solution when the
+puzzle input shape and parser combinators already constrain the data enough.
+Put exploratory parser checks and stricter validation experiments in the
+day-local `.sc` worksheet instead.
+
 Try, in order:
 
 1. primitive `Parser` givens;
