@@ -9,6 +9,7 @@ import mckey_lib.grid.walker.Walker
 import mckey_lib.ops.EitherOps.toRight
 
 import scala.collection.mutable
+import scala.collection.parallel.CollectionConverters.*
 
 type Input = CharGrid
 
@@ -54,7 +55,7 @@ object Day06 extends Year2024Day[Input](6, "Guard Gallivant"):
   override def part2(grid: Input): EResult =
     val base = patrol(grid)
     val obstacles = base.visited - start(grid).pos
-    val loopCount = obstacles.count: obstacle =>
+    val loopCount = obstacles.par.count: obstacle =>
       patrol(withObstacle(grid, obstacle)).isLoop
     loopCount.toRight
 
@@ -77,6 +78,6 @@ object Day06 extends Year2024Day[Input](6, "Guard Gallivant"):
 //
 //=== Running on Real Data ===
 //Year 2024 Day 06: Guard Gallivant
-//     Parse : [ 6.82ms |  381,39KB ]
-// [V] Part 1: [ 10.8ms |    1,48MB ] -> 4580
-// [V] Part 2: [  8.97s |   29,72MB ] -> 1480
+//     Parse : [ 6.12ms |  576,75KB ]
+// [V] Part 1: [ 11.4ms |    1,33MB ] -> 4580
+// [V] Part 2: [  1.06s |  216,44MB ] -> 1480
