@@ -23,13 +23,14 @@ object Day04 extends Year2024Day[Input](4, "Ceres Search"):
       |MAMMMXMMMM
       |MXMXAXMASX""".stripMargin
 
-  private val xMasCorners = Set("SMMS", "MMSS", "MSSM", "SSMM")
-
   private def wordAt(grid: Input, start: Pos, dir: Dir, length: Int): String =
     start.goDir(dir).take(length).flatMap(grid.get).mkString
 
-  private def xMasAround(grid: Input, center: Pos): String =
-    Dirs.Diag.map(d => center.toDir(d)).flatMap(grid.get).mkString
+  private def isXMasCenter(grid: Input, center: Pos): Boolean =
+    Dirs.Diag.count: dir =>
+      grid.get(center.toDir(dir)).contains('M') &&
+        grid.get(center.toDir(dir.flip)).contains('S')
+    == 2
 
   override def part1(grid: Input): EResult =
     grid
@@ -39,10 +40,15 @@ object Day04 extends Year2024Day[Input](4, "Ceres Search"):
       .toRight
 
   override def part2(grid: Input): EResult =
+    // Previous corner-string version:
+    // val xMasCorners = Set("SMMS", "MMSS", "MSSM", "SSMM")
+    // grid
+    //   .allPosOf('A')
+    //   .map(pos => Dirs.Diag.map(d => pos.toDir(d)).flatMap(grid.get).mkString)
+    //   .count(xMasCorners.contains)
     grid
       .allPosOf('A')
-      .map(pos => xMasAround(grid, pos))
-      .count(xMasCorners.contains)
+      .count(pos => isXMasCenter(grid, pos))
       .toRight
 
   override val tests: List[TestCase] = List(
@@ -64,6 +70,6 @@ object Day04 extends Year2024Day[Input](4, "Ceres Search"):
 //
 //=== Running on Real Data ===
 //Year 2024 Day 04: Ceres Search
-//     Parse : [ 9.73ms |  377,62KB ]
-// [V] Part 1: [ 78.2ms |    1,54MB ] -> 2549
-// [V] Part 2: [ 518.ms |    8,00MB ] -> 2003
+//     Parse : [ 309.ms |  373,09KB ]
+// [V] Part 1: [ 526.ms |    2,48MB ] -> 2549
+// [V] Part 2: [ 878.ms |    4,13MB ] -> 2003
