@@ -8,6 +8,7 @@ import year2024.day03.Day03
 import year2024.day04.Day04
 import year2024.day05.Day05
 import year2024.day05alt.Day05 as Day05Ordering
+import year2024.day06.Day06
 
 val YEAR = 2024
 
@@ -24,6 +25,7 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day04,
       Day05,
       Day05Ordering,
+      Day06,
     )
 
 @main
