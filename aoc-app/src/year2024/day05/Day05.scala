@@ -2,10 +2,13 @@ package year2024.day05
 
 import year2024.Year2024Day
 import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
+import mckey_lib.collection.sumMap
 import mckey_lib.collection.IterableOps.middle
 import mckey_lib.ops.EitherOps.toRight
 import mckey_lib.parser.Parser
 import mckey_lib.traverse.TSort
+
+import scala.annotation.tailrec
 
 case class Rule(before: Int, after: Int)
 case class Input(rules: Set[Rule], updates: List[Vector[Int]])
@@ -53,7 +56,7 @@ object Day05 extends Year2024Day[Input](5, "Print Queue"):
     rules.forall: rule =>
       positions.get(rule.before).zip(positions.get(rule.after)).forall(_ < _)
 
-  private def reorder(update: Vector[Int], rules: Set[Rule]): Either[AOCError, Vector[Int]] =
+  private def reorderedMiddle(update: Vector[Int], rules: Set[Rule]) =
     val pages = update.toSet
     val dependencies =
       rules
@@ -63,24 +66,25 @@ object Day05 extends Year2024Day[Input](5, "Print Queue"):
 
     TSort(update, dependencies)
       .left.map(AOCError.RuntimeError.apply)
-      .map(_.toVector)
+      .map(_.middle)
 
   private def middleSum(updates: Iterable[Vector[Int]]): Int =
-    updates.map(_.middle).sum
+    updates.sumMap(_.middle)
+
+  @tailrec
+  private def sumReorderedMiddles(updates: List[Vector[Int]], rules: Set[Rule], acc: Int = 0): EResult =
+    updates match
+      case Nil => acc.toRight
+      case update :: tail =>
+        reorderedMiddle(update, rules) match
+          case Left(error)   => Left(error)
+          case Right(middle) => sumReorderedMiddles(tail, rules, acc + middle)
 
   override def part1(input: Input): EResult =
     middleSum(input.updates.filter(isOrdered(_, input.rules))).toRight
 
   override def part2(input: Input): EResult =
-    input.updates
-      .filterNot(isOrdered(_, input.rules))
-      .foldLeft(Right(Vector.empty[Vector[Int]]): Either[AOCError, Vector[Vector[Int]]]):
-        (result, update) =>
-          for
-            acc     <- result
-            ordered <- reorder(update, input.rules)
-          yield acc :+ ordered
-      .map(middleSum)
+    sumReorderedMiddles(input.updates.filterNot(isOrdered(_, input.rules)), input.rules)
 
   override val tests: List[TestCase] = List(
     TestCase(
@@ -101,6 +105,6 @@ object Day05 extends Year2024Day[Input](5, "Print Queue"):
 //
 //=== Running on Real Data ===
 //Year 2024 Day 05: Print Queue
-//     Parse : [ 286.ms |    2,73MB ]
-// [V] Part 1: [ 159.ms |    2,44MB ] -> 6267
-// [V] Part 2: [ 278.ms |    3,80MB ] -> 5184
+//     Parse : [ 171.ms |    2,75MB ]
+// [V] Part 1: [ 216.ms |    2,45MB ] -> 6267
+// [V] Part 2: [ 235.ms |    3,77MB ] -> 5184
