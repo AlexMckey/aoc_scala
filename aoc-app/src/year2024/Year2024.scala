@@ -14,6 +14,7 @@ import year2024.day08.Day08
 import year2024.day08alt.Day08 as Day08AllPairs
 import year2024.day09.Day09
 import year2024.day09alt.Day09 as Day09Segments
+import year2024.day09unfold.Day09 as Day09Unfold
 
 val YEAR = 2024
 
@@ -36,6 +37,7 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day08AllPairs,
       Day09,
       Day09Segments,
+      Day09Unfold,
     )
 
 @main
