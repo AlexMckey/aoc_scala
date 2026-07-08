@@ -14,6 +14,39 @@ The shared `mckey_lib` library is site-independent. Advent of Code integration l
 
 An `ebc-app` module can be added when Everybody Codes solutions are introduced.
 
+## Import Bundles
+
+Puzzle solutions can use short import bundles instead of the broad root
+`mckey_lib.*` export. The bundles are facades only; implementation packages stay
+under their specific names such as `mckey_lib.grid`, `mckey_lib.geometry.grid`,
+and `mckey_lib.traverse`.
+
+```scala
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.algo.*
+import mckey_lib.syntax.*
+```
+
+When a bundle contains givens and they are not available through companion
+lookup, import them explicitly:
+
+```scala
+import mckey_lib.grids.given
+```
+
+- `mckey_lib.aoc` exports Advent of Code solution types, `Parser`,
+  `Parser.given`, parser errors, and `toRight`.
+- `mckey_lib.grids` exports grid geometry (`Pos`, `Dir`, `Box`, segments),
+  dense/sparse grids (`Grid`, `CharGrid`, `MapGrid`), grid givens, and `Walker`.
+- `mckey_lib.algo` exports graph/search/traversal helpers (`Graph`, `BFS`,
+  `Dijkstra`, `AStar`, `TSort`, `BinarySearch`, `CycleOps`).
+- `mckey_lib.syntax` exports extension methods and collection helpers
+  (`sumMap`, `allPairs`, `middle`, numeric/string/tuple/either ops, `pipe`,
+  `|>`).
+- `mckey_lib.maths` exports numeric and continuous-geometry helpers
+  (`Rational`, `BigMod`, intervals, `Point`, `Line`, `Ray`, `Intersection`).
+
 ## Build
 
 ```powershell

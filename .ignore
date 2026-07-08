@@ -1,0 +1,36 @@
+.git/
+.pijul/
+
+# Build output
+/out/
+/target/
+/build/
+/.bloop/
+**/.bsp/
+/.metals/
+**/.scala-build/
+/.mill/
+/mill-out/
+/project/project/
+/project/target/
+
+# IDE files
+/.idea/
+/.vscode/
+/*.iml
+/**/*.iml
+
+# Local dependency jars: managed by Mill
+/lib/
+
+# OS/editor noise
+/_gsdata_/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
