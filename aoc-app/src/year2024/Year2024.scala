@@ -21,6 +21,8 @@ import year2024.day11.Day11
 import year2024.day11arith.Day11 as Day11Arith
 import year2024.day11alt.Day11 as Day11Memo
 import year2024.day12.Day12
+import year2024.day16.Day16
+import year2024.day16alt.Day16 as Day16Paths
 
 val YEAR = 2024
 
@@ -50,6 +52,8 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day11Arith,
       Day11Memo,
       Day12,
+      Day16,
+      Day16Paths,
     )
 
 @main
