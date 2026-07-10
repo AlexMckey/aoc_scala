@@ -89,6 +89,10 @@ d:\YandexDisk\Devs\AoC\AoCInput\2019\day06.txt
 This root is configured by the AoC `Config.dataDir`. Never copy or commit puzzle
 inputs into the repository.
 
+Production AoC solution parsers should stay concise and assume valid puzzle input.
+Keep malformed-input validation and exploratory parser checks only in the day-local
+`.sc` worksheet.
+
 ## IntelliJ IDEA
 
 Open the repository root or `build.mill` as a Mill project, use JDK 21, and refresh
