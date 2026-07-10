@@ -24,6 +24,7 @@ import year2024.day12.Day12
 import year2024.day16.Day16
 import year2024.day16alt.Day16 as Day16Paths
 import year2024.day17.Day17
+import year2024.day17formula.Day17 as Day17Formula
 
 val YEAR = 2024
 
@@ -56,6 +57,7 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day16,
       Day16Paths,
       Day17,
+      Day17Formula,
     )
 
 @main
