@@ -183,3 +183,5 @@ and edge cases before performance, API, and maintainability.
 - Use `apply_patch` for manual edits.
 - Run Mill checks when build or library behavior changes.
 - Leave generated `out/` content ignored and uncommitted.
+- When the user asks to "fix", "record", or commit completed work, record the
+  same scoped changes in both Git and Pijul unless they explicitly name only one.
