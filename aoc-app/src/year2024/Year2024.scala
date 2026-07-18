@@ -37,6 +37,7 @@ import year2024.day21.Day21
 import year2024.day21alt.Day21 as Day21DfsPaths
 import year2024.day22.Day22
 import year2024.day23.Day23
+import year2024.day25.Day25
 
 val YEAR = 2024
 
@@ -82,6 +83,7 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day21DfsPaths,
       Day22,
       Day23,
+      Day25,
     )
 
 @main
