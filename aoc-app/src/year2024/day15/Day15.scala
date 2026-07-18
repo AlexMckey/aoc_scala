@@ -68,7 +68,7 @@ object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
     var robot = maze.posOf('@').get
 
     for move <- moves do
-      val d = Dir.fromChar(move).underlying
+      val d = Dir.fromChar(move)
       val target = robot + d
       if !walls(target) then
         if !boxes(target) then robot = target
@@ -87,7 +87,7 @@ object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
     var robot = maze.posOf('@').get
 
     for move <- moves do
-      val d = Dir.fromChar(move).underlying
+      val d = Dir.fromChar(move)
       val affected = mutable.Set.empty[Pos]
       val queue = mutable.ArrayDeque(robot + d)
       var blocked = false

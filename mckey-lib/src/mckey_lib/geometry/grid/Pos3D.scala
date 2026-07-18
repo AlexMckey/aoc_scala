@@ -79,7 +79,7 @@ final case class Pos3D(x: Int = 0, y: Int = 0, z: Int = 0):
   inline def asDir: Dir3D = Dir3D(this)
 
   /** Moves this position by a direction cnt times. */
-  def toDir(d: Dir3D, cnt: Int = 1): Pos3D = this + d.underlying * cnt
+  def toDir(d: Dir3D, cnt: Int = 1): Pos3D = this + d.offset * cnt
 
   /** Infinite ray starting from this position in direction d. */
   def goDir(d: Dir3D): Iterator[Pos3D] =

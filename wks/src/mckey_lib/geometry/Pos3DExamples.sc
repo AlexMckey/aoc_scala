@@ -8,8 +8,8 @@ val pos3DExamples = {
   val target = Pos3D(-4, -3, 9)
   val direction = Dir3D.between(point, target)
 
-  println(s"Normalized direction: ${direction.underlying}")
-  println(s"Direction components: ${direction.simplify.map(_.underlying)}")
+  println(s"Normalized direction: $direction")
+  println(s"Direction components: ${direction.simplify}")
   println(s"Move forward three times: ${origin.toDir(Dir3D.F, 3)}")
   println(s"Axis neighbors: ${origin.nearAxis}")
   println(s"Number of all adjacent neighbors: ${origin.nearAll.size}")

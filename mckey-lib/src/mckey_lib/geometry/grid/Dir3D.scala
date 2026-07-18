@@ -43,34 +43,34 @@ object Dir3D:
   def between(from: Pos3D, to: Pos3D): Dir3D = apply(to - from)
 
   /** Ordering that follows Dir3D.values. */
-  given dir3DOrdering: Ordering[Dir3D] = Ordering.by(_.underlying)
+  given dir3DOrdering: Ordering[Dir3D] = Ordering.by(_.offset)
 
   /** Equality evidence for the opaque Dir3D type. */
   given dir3DCanEqual: CanEqual[Dir3D, Dir3D] = CanEqual.derived
 
   extension (d: Dir3D)
-    /** Reveals the backing Pos3D value. */
-    inline def underlying: Pos3D = d
+    /** Unit vector used internally to apply this direction to a position. */
+    private[grid] inline def offset: Pos3D = d
 
     /** Returns the opposite direction. */
-    def flip: Dir3D = Dir3D(-d.underlying)
+    def flip: Dir3D = Dir3D(-d.offset)
 
     /** Splits a direction into its non-zero axis components. */
     def simplify: Vector[Dir3D] =
       Vector(
-        Option.when(d.underlying.x != 0)(Dir3D(Pos3D(d.underlying.x, 0, 0))),
-        Option.when(d.underlying.y != 0)(Dir3D(Pos3D(0, d.underlying.y, 0))),
-        Option.when(d.underlying.z != 0)(Dir3D(Pos3D(0, 0, d.underlying.z)))
+        Option.when(d.offset.x != 0)(Dir3D(Pos3D(d.offset.x, 0, 0))),
+        Option.when(d.offset.y != 0)(Dir3D(Pos3D(0, d.offset.y, 0))),
+        Option.when(d.offset.z != 0)(Dir3D(Pos3D(0, 0, d.offset.z)))
       ).flatten
 
     /** True when this is Stand. */
     def isStand: Boolean = d == Stand
 
     /** True when exactly one coordinate is non-zero. */
-    def isAxis: Boolean = d.underlying.nonZeroCoordinates == 1
+    def isAxis: Boolean = d.offset.nonZeroCoordinates == 1
 
     /** True when two or three coordinates are non-zero. */
-    def isDiag: Boolean = d.underlying.nonZeroCoordinates >= 2
+    def isDiag: Boolean = d.offset.nonZeroCoordinates >= 2
 
 /** Common direction groups for 3D neighbor traversal. */
 object Dirs3D:

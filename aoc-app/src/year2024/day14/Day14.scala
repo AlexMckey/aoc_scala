@@ -4,7 +4,7 @@ import year2024.Year2024Day
 import mckey_lib.Pos
 import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
 import mckey_lib.collection.IterableOps.groupCount
-import mckey_lib.geometry.grid.Dirs
+import mckey_lib.geometry.grid.{Dir, Dirs}
 import mckey_lib.ops.EitherOps.toRight
 import mckey_lib.parser.Parser
 
@@ -23,9 +23,7 @@ object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):
   private def detectRoom(robots: Input): Pos =
     if robots.exists(_.p.x >= 11) then RealRoom else SampleRoom
 
-  private def quadrantOf(p: Pos, center: Pos): Pos =
-    val d = p - center
-    Pos(d.x.sign, d.y.sign)
+  private def quadrantOf(p: Pos, center: Pos): Dir = Dir(p - center)
 
   private def safetyFactor(robots: List[Robot], room: Pos): Long =
     val center = room / 2
@@ -33,7 +31,7 @@ object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):
       .map(r => quadrantOf(r.p, center))
       .groupCount(identity)
     Dirs.Diag
-      .map(dir => counts.getOrElse(dir.underlying, 0).toLong)
+      .map(dir => counts.getOrElse(dir, 0).toLong)
       .product
 
   override def part1(robots: Input): EResult =

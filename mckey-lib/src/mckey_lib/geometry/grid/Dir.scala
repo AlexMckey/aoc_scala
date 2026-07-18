@@ -1,7 +1,6 @@
 package mckey_lib.geometry.grid
 
 import mckey_lib.ops.IntOps.%%
-import mckey_lib.geometry.grid.Dir.underlying
 import mckey_lib.parser.{Parser, ParserError}
 
 /** Normalized 2D direction backed by a Pos with coordinates in -1..1.
@@ -38,7 +37,7 @@ object Dir:
   private val Circle: Vector[Dir] = Vector(N, NE, E, SE, S, SW, W, NW)
   private val dirIndex: Map[Dir, Int] = Circle.zipWithIndex.toMap
 
-  private lazy val posToDir: Map[Pos, Dir] = values.map(d => d.underlying.sign -> d).toMap
+  private lazy val posToDir: Map[Pos, Dir] = values.map(d => d.offset.sign -> d).toMap
 
   private lazy val charsToDir: Map[Char, Dir] = Map(
     "NU^" -> N, "SDv" -> S, "ER>" -> E, "WL<" -> W
@@ -76,12 +75,12 @@ object Dir:
   given dirCanEqual: CanEqual[Dir, Dir] = CanEqual.derived
 
   extension (d: Dir)
-    /** Reveals the backing Pos value. */
-    inline def underlying: Pos = d
+    /** Unit vector used internally to apply this direction to a position. */
+    private[grid] inline def offset: Pos = d
 
     // Rotation indexes are defined strictly within the eight-direction ring.
     private inline def circleIndex: Int = Dir.dirIndex.getOrElse(d,
-      throw IllegalArgumentException(s"Invalid Dir: ${d.underlying}"))
+      throw IllegalArgumentException(s"Invalid Dir: ${d.offset}"))
     private inline def rotate(delta45: Int): Dir =
       if d == Stand then Stand else Dir.Circle((circleIndex + delta45) %% 8)
 
@@ -104,7 +103,7 @@ object Dir:
     /** Splits a diagonal direction into two axis directions; axis and Stand remain single-step. */
     def simplify: Vector[Dir] =
       if d.isDiag then
-        Vector(Dir(Pos(0, d.underlying.y)), Dir(Pos(d.underlying.x, 0)))
+        Vector(Dir(Pos(0, d.offset.y)), Dir(Pos(d.offset.x, 0)))
       else
         Vector(d)
 
@@ -127,9 +126,9 @@ object Dirs:
 
 extension (p: Pos3D)
   /** Moves a position by one 3D direction step. */
-  def +(d: Dir3D): Pos3D = p + d.underlying
+  def +(d: Dir3D): Pos3D = p + d.offset
   /** Moves a position by the opposite of one 3D direction step. */
-  def -(d: Dir3D): Pos3D = p - d.underlying
+  def -(d: Dir3D): Pos3D = p - d.offset
 
 extension (d: Dir)
   /** Converts a grid direction to Cartesian/math orientation by flipping the y axis. */

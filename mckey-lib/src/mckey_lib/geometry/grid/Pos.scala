@@ -149,13 +149,13 @@ final case class Pos(x: Int = 0, y: Int = 0):
   inline def asDir: Dir = Dir(this)
 
   /** Moves this position by a direction. */
-  inline def toDir(d: Dir): Pos = Pos(x + d.underlying.x, y + d.underlying.y)
+  inline def toDir(d: Dir): Pos = Pos(x + d.offset.x, y + d.offset.y)
 
   /** Alias for toDir. */
   inline def ~(d: Dir): Pos = this.toDir(d)
 
   /** Moves this position by a direction cnt times. */
-  def toDir(d: Dir, cnt: Int): Pos = Pos(x + d.underlying.x * cnt, y + d.underlying.y * cnt)
+  def toDir(d: Dir, cnt: Int): Pos = Pos(x + d.offset.x * cnt, y + d.offset.y * cnt)
 
   /** Infinite ray starting from this position in direction d. */
   def goDir(d: Dir): Iterator[Pos] =
@@ -311,7 +311,7 @@ object Pos:
 
     /** Moves a position by the opposite of one direction step. */
     @targetName("minusDir")
-    def -(d: Dir): Pos = Pos(p.x - d.underlying.x, p.y - d.underlying.y)
+    def -(d: Dir): Pos = Pos(p.x - d.offset.x, p.y - d.offset.y)
 
 extension (p: Pair[Int])
   /** Converts an Int pair to Pos, interpreting the pair as (x, y). */

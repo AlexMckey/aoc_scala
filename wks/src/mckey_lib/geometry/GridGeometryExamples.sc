@@ -8,11 +8,11 @@ val gridGeometryExamples = {
   val target = Pos(7, 1)
   val direction = Dir.between(start, target)
 
-  println(s"Direction from $start to $target: ${direction.underlying}")
+  println(s"Direction from $start to $target: $direction")
   println(s"Move east twice: ${start.toDir(Dir.E, 2)}")
-  println(s"North rotated right: ${Dir.N.rotR.underlying}")
-  println(s"North-east simplified: ${Dir.NE.simplify.map(_.underlying)}")
-  println(s"Grid north in mathematical coordinates: ${Dir.N.gridToMath.underlying}")
+  println(s"North rotated right: ${Dir.N.rotR}")
+  println(s"North-east simplified: ${Dir.NE.simplify}")
+  println(s"Grid north in mathematical coordinates: ${Dir.N.gridToMath}")
   println(s"Axis neighbors: ${start.nearAxis}")
   println(s"All eight neighbors: ${start.nearAll}")
 
