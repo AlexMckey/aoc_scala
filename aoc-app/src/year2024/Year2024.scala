@@ -31,6 +31,8 @@ import year2024.day17formula.Day17 as Day17Formula
 import year2024.day18.Day18
 import year2024.day19.Day19
 import year2024.day19dp.Day19 as Day19Dp
+import year2024.day20.Day20
+import year2024.day20alt.Day20 as Day20DualBfs
 
 val YEAR = 2024
 
@@ -70,6 +72,8 @@ object Year2024 extends YearRunner(YEAR, defaultConfig):
       Day18,
       Day19,
       Day19Dp,
+      Day20,
+      Day20DualBfs,
     )
 
 @main
