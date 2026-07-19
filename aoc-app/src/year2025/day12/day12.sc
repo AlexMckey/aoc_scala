@@ -1,9 +1,6 @@
-import mckey_lib.grid.{CharGrid, Grid}
-import mckey_lib.grid.*
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.geometry.grid.Box
-import mckey_lib.TupleOps.map1
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 type Shape = CharGrid
 case class Region(size: Pos, shapeCounts: List[Int])

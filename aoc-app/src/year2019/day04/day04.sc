@@ -1,5 +1,4 @@
-import mckey_lib.collection.IterableOps.slidingPairs
-import mckey_lib.collection.VectorOps.groupWhen
+import mckey_lib.syntax.*
 
 def neverDecreases(password: String): Boolean =
   password.slidingPairs.forall(_ <= _)

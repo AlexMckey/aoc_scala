@@ -1,5 +1,5 @@
-import mckey_lib.aoc_sol.AOCError
-import mckey_lib.parser.{Parser, toEResult, given}
+import mckey_lib.aoc_sol.{AOCError, toEResult}
+import mckey_lib.parser.{Parser, given}
 
 val basicParserExamples = {
   println("=== Product and tuple parsing ===")

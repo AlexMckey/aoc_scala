@@ -1,14 +1,10 @@
 package year2024.day16
 
-import mckey_lib.NeighborsWithCost
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.{Dir, Dirs, Pos}
-import mckey_lib.grid.CharGrid
-import mckey_lib.grid.CharGrid.given
-import mckey_lib.grid.walker.Walker
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.traverse.Dijkstra
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
+import mckey_lib.grids.given
 import year2024.Year2024Day
 
 final case class Maze(grid: CharGrid):

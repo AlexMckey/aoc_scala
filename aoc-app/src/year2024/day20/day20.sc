@@ -1,6 +1,5 @@
-import mckey_lib.geometry.grid.Dirs
-import mckey_lib.grid.CharGrid
-import mckey_lib.traverse.BFS
+import mckey_lib.algo.*
+import mckey_lib.grids.*
 
 val sample =
   """###############

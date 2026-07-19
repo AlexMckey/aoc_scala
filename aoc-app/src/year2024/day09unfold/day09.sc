@@ -1,4 +1,4 @@
-import mckey_lib.collection.sumMap
+import mckey_lib.syntax.*
 
 val sample = "2333133121414131402"
 

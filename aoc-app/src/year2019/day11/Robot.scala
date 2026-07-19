@@ -1,9 +1,7 @@
 package year2019.day11
 
 import year2019.intcode.{IntcodeComputer, IntcodeException, IntcodeState, Program}
-import mckey_lib.geometry.grid.{Dir, Pos}
-import mckey_lib.grid.MapGrid
-import mckey_lib.grid.walker.Walker
+import mckey_lib.grids.*
 import year2019.day11.Tile.Black
 import year2019.intcode.IntcodeState.Running
 

@@ -1,6 +1,6 @@
 package year2024.day17formula
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
+import mckey_lib.aoc.*
 import year2024.Year2024Day
 import year2024.day17.{Day17 as GenericDay17, Input}
 import year2024.day17.given

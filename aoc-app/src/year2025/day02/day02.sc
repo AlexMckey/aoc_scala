@@ -1,6 +1,6 @@
-import mckey_lib.ops.StringOps.L
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 
-import mckey_lib.parser.Parser
 import Parser.{*, given}
 
 import scala.collection.immutable.NumericRange

@@ -1,6 +1,5 @@
-import mckey_lib.collection.sumToMap
-import mckey_lib.geometry.grid.*
-import mckey_lib.grid.CharGrid
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 val sample =
   """.......S.......

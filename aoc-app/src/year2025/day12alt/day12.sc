@@ -1,8 +1,6 @@
-import mckey_lib.grid.CharGrid
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.parser.Parser
-import mckey_lib.collection.{fornone, sumMap}
-import mckey_lib.collection.countA
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 type Shape = CharGrid
 case class Region(size: Pos, counts: List[Int])

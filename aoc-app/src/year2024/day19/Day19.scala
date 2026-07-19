@@ -1,9 +1,8 @@
 package year2024.day19
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import mckey_lib.memo.{Cache, Memo}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
 import year2024.Year2024Day
 
 final case class Input(towels: List[String], designs: Array[String])

@@ -1,5 +1,5 @@
 import mckey_lib.algo.*
-import mckey_lib.geometry.grid.Dir.*
+import mckey_lib.grids.*
 import mckey_lib.grids.*
 
 type Region = Set[Pos]

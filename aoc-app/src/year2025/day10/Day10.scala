@@ -1,10 +1,9 @@
 package year2025.day10
 
 import com.microsoft.z3.{ArithExpr, Context, IntSort, Status}
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.traverse.BFS
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
+import mckey_lib.syntax.*
 import year2025.Year2025Day
 
 import scala.jdk.CollectionConverters.*

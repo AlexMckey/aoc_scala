@@ -1,10 +1,8 @@
 package year2019.day06
 
-import mckey_lib.Neighbors
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.traverse.BFS
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 type Orbit = (String, String)

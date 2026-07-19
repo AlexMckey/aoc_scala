@@ -1,5 +1,5 @@
-import mckey_lib.ops.StringOps.slicesFrom
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 
 import scala.annotation.tailrec
 

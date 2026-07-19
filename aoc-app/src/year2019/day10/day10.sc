@@ -1,6 +1,5 @@
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.{CharGrid, MapGrid}
-import mckey_lib.ops.IntOps.gcd
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 val sample =
   """.#..#

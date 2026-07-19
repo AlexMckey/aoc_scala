@@ -1,8 +1,7 @@
 package year2019.day08linear
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.{Parser, ParserError}
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 val width = 25

@@ -1,7 +1,6 @@
 package year2024.day17
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 import year2024.Year2024Day
 
 final case class Registers(a: Long, b: Long, c: Long)

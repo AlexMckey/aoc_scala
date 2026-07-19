@@ -1,5 +1,5 @@
-import mckey_lib.intervals.IntervalSet
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.maths.*
 
 type FreshIdRange = (Long, Long)
 

@@ -1,11 +1,9 @@
 package year2024.day18
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.{Box, Pos}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.search.BinarySearch.binarySearch
-import mckey_lib.traverse.BFS
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2024.Year2024Day
 
 final case class Memory(bytes: List[Pos]):

@@ -1,9 +1,8 @@
 package year2025.day09
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.collection.findMapOpt
-import mckey_lib.geometry.grid.{Box, Pos}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2025.Year2025Day
 
 type Input = List[Pos]

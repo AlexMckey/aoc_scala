@@ -1,11 +1,8 @@
 package year2019.day08foldmap
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.{Grid, MapGrid}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.|>
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 import scala.annotation.tailrec

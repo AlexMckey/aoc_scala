@@ -1,12 +1,10 @@
 package year2024.day06
 
 import year2024.Year2024Day
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.{Dir, Pos}
-import mckey_lib.grid.CharGrid
-import mckey_lib.grid.CharGrid.given
-import mckey_lib.grid.walker.Walker
-import mckey_lib.ops.EitherOps.toRight
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
+import mckey_lib.grids.given
 
 import scala.collection.mutable
 import scala.collection.parallel.CollectionConverters.*

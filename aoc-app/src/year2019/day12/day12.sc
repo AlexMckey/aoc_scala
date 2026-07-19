@@ -1,6 +1,6 @@
-import mckey_lib.parser.Parser
-import mckey_lib.geometry.grid.Pos3D
-import mckey_lib.collection.IterableOps.allPairs
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 val s = "<x=-1, y=0, z=2>\n<x=2, y=-10, z=-7>\n<x=4, y=-8, z=8>\n<x=3, y=5, z=-1>"
 

@@ -1,7 +1,6 @@
 package year2019.day02
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 import year2019.Year2019Day
 
 type Input = Array[Int]

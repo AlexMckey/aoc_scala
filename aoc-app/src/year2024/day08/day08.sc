@@ -1,5 +1,4 @@
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.CharGrid
+import mckey_lib.grids.*
 
 val sampleInput =
   """............

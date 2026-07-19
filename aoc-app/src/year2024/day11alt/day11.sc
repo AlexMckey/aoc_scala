@@ -1,5 +1,5 @@
 import mckey_lib.memo.{Cache, Memo}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 
 type Input = List[Long]
 

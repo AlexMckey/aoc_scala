@@ -1,8 +1,7 @@
 package year2024.day24topology
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import year2024.Year2024Day
 import year2024.day24.{Circuit, Day24, Gate, GateType}
 import year2024.day24.given

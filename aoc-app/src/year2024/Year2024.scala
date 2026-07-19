@@ -1,7 +1,7 @@
 package year2024
 
-import mckey_lib.aoc_sol.{AoCSol, SolId, YearRunner, defaultConfig}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.aoc.given
 import year2024.day01.Day01
 import year2024.day02.Day02
 import year2024.day03.Day03
@@ -47,7 +47,7 @@ abstract class Year2024Day[Input](day: Int, title: String = "", alt: String = ""
                                  (using override val parser: Parser[Input])
   extends AoCSol[Input] { val id = SolId(YEAR, day, title, alt) }
 
-object Year2024 extends YearRunner(YEAR, defaultConfig):
+object Year2024 extends YearRunner(YEAR, summon[Config]):
   override def solutions: List[AoCSol[?]] =
     List(
       Day01,

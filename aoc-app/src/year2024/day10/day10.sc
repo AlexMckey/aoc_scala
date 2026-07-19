@@ -1,7 +1,6 @@
-import mckey_lib.geometry.grid.Dirs
-import mckey_lib.grid.CharGrid
-import mckey_lib.grid.CharGrid.given
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.grids.given
 
 val sampleInput =
   """89010123

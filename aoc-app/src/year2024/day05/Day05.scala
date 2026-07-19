@@ -1,12 +1,9 @@
 package year2024.day05
 
 import year2024.Year2024Day
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.collection.sumMap
-import mckey_lib.collection.IterableOps.middle
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
-import mckey_lib.traverse.TSort
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
+import mckey_lib.syntax.*
 
 import scala.annotation.tailrec
 

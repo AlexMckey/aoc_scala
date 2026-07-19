@@ -1,5 +1,5 @@
-import mckey_lib.geometry.grid.Pos3D
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
 
 val sample =
   """162,817,812

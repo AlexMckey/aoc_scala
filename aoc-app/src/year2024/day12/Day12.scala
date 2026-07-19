@@ -2,10 +2,10 @@ package year2024.day12
 
 import mckey_lib.algo.*
 import mckey_lib.aoc.*
-import mckey_lib.geometry.grid.Dir.*
+import mckey_lib.grids.*
 import mckey_lib.grids.*
 import mckey_lib.grids.given
-import mckey_lib.syntax.sumMap
+import mckey_lib.syntax.*
 import year2024.Year2024Day
 
 type Input = CharGrid

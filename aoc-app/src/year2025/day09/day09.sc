@@ -1,6 +1,6 @@
-import mckey_lib.collection.findMapOpt
-import mckey_lib.geometry.grid.{Box, Pos}
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
 val sample =
   """7,1

@@ -1,4 +1,4 @@
-import mckey_lib.{Grid, MapGrid}
+import mckey_lib.grids.{Grid, MapGrid}
 import mckey_lib.geometry.grid.*
 import mckey_lib.traverse.BFS
 

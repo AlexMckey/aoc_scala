@@ -1,10 +1,7 @@
 package year2019.day04
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.collection.IterableOps.slidingPairs
-import mckey_lib.collection.VectorOps.groupWhen
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 type Input = (from: Int, to: Int)

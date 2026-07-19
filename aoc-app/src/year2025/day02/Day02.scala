@@ -1,9 +1,8 @@
 package year2025.day02
 
 import year2025.Year2025Day
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 
 import scala.collection.immutable.NumericRange
 

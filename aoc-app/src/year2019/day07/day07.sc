@@ -1,4 +1,4 @@
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 import year2019.intcode.{IntcodeComputer, IntcodeState, Program, RunResult}
 
 given Parser[Program] = Parser.longs.map(_.toVector)

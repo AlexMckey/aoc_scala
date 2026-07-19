@@ -1,10 +1,8 @@
 package year2019.day08
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.grid.{Grid, CharGrid, blocks}
-import mckey_lib.Pos
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 val width = 25

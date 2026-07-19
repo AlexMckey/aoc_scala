@@ -1,7 +1,6 @@
-import mckey_lib.collection.IterableOps.slidingPairs
-import mckey_lib.grid.MapGrid
-import mckey_lib.{Parser, Pos}
-import mckey_lib.|>
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
+import mckey_lib.aoc.Parser
 
 import scala.annotation.tailrec
 

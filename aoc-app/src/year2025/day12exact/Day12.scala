@@ -2,11 +2,9 @@ package year2025.day12exact
 
 import scala.collection.mutable
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.CharGrid
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2025.Year2025Day
 
 type Shape = CharGrid

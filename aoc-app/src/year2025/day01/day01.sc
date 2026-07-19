@@ -1,6 +1,6 @@
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import Parser.{*, given}
-import mckey_lib.ops.IntOps.%%
 
 val s = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82"
 

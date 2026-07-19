@@ -1,11 +1,8 @@
 package year2025.day11alt
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.collection.{productMap, sumMap}
-import mckey_lib.collection.IterableOps.slidingPairs
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import mckey_lib.memo.{Cache, Memo}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
 import year2025.Year2025Day
 
 type Device = String

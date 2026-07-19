@@ -1,7 +1,6 @@
-import mckey_lib.collection.IterableOps.slidingPairs
-import mckey_lib.grid.{CharGrid, Grid, blocks}
-import mckey_lib.{Parser, Pos}
-import mckey_lib.collection.sumMap
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
+import mckey_lib.aoc.Parser
 //import Parser.{given}
 
 type ImageLayers = Vector[CharGrid]

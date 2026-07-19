@@ -1,11 +1,8 @@
 package year2019.day10
 
-import mckey_lib.aoc_sol.{AOCError, EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.{CharGrid, MapGrid}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.ops.IntOps.gcd
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 type Input = MapGrid[Char]

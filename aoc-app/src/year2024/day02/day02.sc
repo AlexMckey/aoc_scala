@@ -1,6 +1,6 @@
 import year2024.day02.*
 import year2024.day02.given
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 
 val sample =
   """7 6 4 2 1

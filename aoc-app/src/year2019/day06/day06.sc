@@ -1,6 +1,5 @@
-import mckey_lib.Neighbors
-import mckey_lib.parser.Parser
-import mckey_lib.traverse.BFS
+import mckey_lib.aoc.*
+import mckey_lib.algo.*
 
 type Orbit = (String, String)
 type Input = List[Orbit]

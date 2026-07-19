@@ -1,6 +1,4 @@
-import mckey_lib.geometry.grid.Dir
-import mckey_lib.grid.CharGrid
-import mckey_lib.grid.walker.Walker
+import mckey_lib.grids.*
 
 val sample =
   """#####

@@ -1,6 +1,6 @@
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 import Parser.{*, given}
-import mckey_lib.ops.EitherOps.toRight
 
 import scala.annotation.tailrec
 

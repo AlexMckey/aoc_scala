@@ -1,10 +1,8 @@
 package year2024.day02
 
 import year2024.Year2024Day
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.collection.IterableOps.slidingPairs
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.{Parser, ParserError}
+import mckey_lib.aoc.*
+import mckey_lib.syntax.*
 
 type Report = List[Int]
 type Input = List[Report]

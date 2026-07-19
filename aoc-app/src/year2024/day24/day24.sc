@@ -1,4 +1,4 @@
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
 import year2024.day24.{Circuit, Day24}
 import year2024.day24.given
 
