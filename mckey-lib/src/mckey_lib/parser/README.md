@@ -9,7 +9,7 @@ large parsing framework.
 ## Imports
 
 ```scala
-import mckey_lib.parser.{Parser, ParserError, Parsed, toEResult}
+import mckey_lib.parser.{Parser, ParserError, Parsed}
 import Parser.{*, given}
 ```
 
@@ -29,9 +29,11 @@ type Parsed[A] = Either[ParserError, A]
 - `msg`: the local parse failure;
 - `path`: an optional nested path such as `Line[3].y`.
 
-Use `.toEResult` when integrating with the Advent of Code solution layer:
+For Advent of Code integration, import the adapter from `aoc_sol`:
 
 ```scala
+import mckey_lib.aoc_sol.toEResult
+
 val parsed: Either[mckey_lib.aoc_sol.AOCError, List[Int]] =
   Parser.lines[Int].parse(input).toEResult
 ```

@@ -1,7 +1,5 @@
 package mckey_lib.parser
 
-import mckey_lib.aoc_sol.AOCError
-
 import scala.annotation.tailrec
 import scala.compiletime.constValueTuple
 import scala.compiletime.summonAll
@@ -31,11 +29,6 @@ case class ParserError(msg: String, path: String = "") {
 }
 
 type Parsed[A] = Either[ParserError, A]
-
-extension [A](parsed: Parsed[A])
-  /** Converts parser errors into the shared AoC solution error type. */
-  def toEResult: Either[AOCError, A] =
-    parsed.left.map(err => AOCError.ParseError(err.toString))
 
 // ============================================================================
 // Typeclass used by splitAs/matchedAs derivation. Public so Scala can legally

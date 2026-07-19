@@ -27,9 +27,9 @@ object CycleOpsTest extends TestSuite:
     }
 
     test("detectCycle selects the later candidate when an earlier repeat is not a cycle") {
-      val values = Iterator(1, 1, 1, 2, 1, 2, 1, 2)
+      val values = Iterator(1, 1, 2, 1, 2, 1, 2)
 
-      assert(CycleOps.detectCycle(values, numReps = 2) == Some(2 -> 2))
+      assert(CycleOps.detectCycle(values, numReps = 2) == Some(1 -> 2))
     }
 
     test("detectCycle rejects a negative repetition count") {

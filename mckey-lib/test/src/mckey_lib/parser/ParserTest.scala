@@ -1,6 +1,4 @@
 package mckey_lib.parser
-
-import mckey_lib.aoc_sol.AOCError
 import utest.*
 
 object ParserTest extends TestSuite:
@@ -33,14 +31,6 @@ object ParserTest extends TestSuite:
 
       assert(error.path == "root.field")
       assert(error.toString == "Error at root.field: bad input")
-    }
-
-    test("Parsed.toEResult — преобразует ParserError в AOCError.ParseError") {
-      val parsed: Parsed[Int] = Left(ParserError("bad input", "Lines[0]"))
-
-      val result = parsed.toEResult
-
-      assert(result == Left(AOCError.ParseError("Error at Lines[0]: bad input")))
     }
 
     // ======================================================================

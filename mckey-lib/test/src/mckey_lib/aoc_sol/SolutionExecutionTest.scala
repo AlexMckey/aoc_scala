@@ -2,7 +2,7 @@ package mckey_lib.aoc_sol
 
 import mckey_lib.aoc_sol.execution.PerformanceMetrics
 import mckey_lib.aoc_sol.execution.PartStatus
-import mckey_lib.parser.Parser
+import mckey_lib.parser.{Parsed, Parser, ParserError}
 import utest.*
 
 object SolutionExecutionTest extends TestSuite:
@@ -23,6 +23,11 @@ object SolutionExecutionTest extends TestSuite:
       Right(data * 3)
 
   val tests = Tests:
+    test("toEResult converts ParserError to AOCError.ParseError"):
+      val parsed: Parsed[Int] = Left(ParserError("bad input", "Lines[0]"))
+
+      assert(parsed.toEResult == Left(AOCError.ParseError("Error at Lines[0]: bad input")))
+
     test("run uses solution expectations"):
       val result = SampleSolution.run("42")
 

@@ -14,8 +14,9 @@ package object aoc:
     TestCase,
     Year,
     YearRunner,
-    defaultConfig
+    defaultConfig,
+    toEResult
   }
-  export mckey_lib.parser.{Parsed, Parser, ParserError, toEResult}
+  export mckey_lib.parser.{Parsed, Parser, ParserError}
   export mckey_lib.parser.Parser.given
   export mckey_lib.ops.EitherOps.toRight

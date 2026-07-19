@@ -1,7 +1,6 @@
 package mckey_lib.aoc_sol.execution
 
-import mckey_lib.aoc_sol.SolSpec
-import mckey_lib.parser.toEResult
+import mckey_lib.aoc_sol.{SolSpec, toEResult}
 
 private[aoc_sol] object SolutionExecution:
 
