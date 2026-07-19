@@ -32,8 +32,9 @@ object TraverseTest extends TestSuite:
       val bfs = BFS("A", neighbors)
 
       assert(bfs.search("F") == Some("F" -> 3))
-      assert(bfs.findPath("F") == List("A", "B", "D", "F"))
-      assert(bfs.findPathWithCost("F") == List("A" -> 0, "B" -> 1, "D" -> 2, "F" -> 3))
+      assert(bfs.findPath("F").contains(List("A", "B", "D", "F")))
+      assert(bfs.findPathWithCost("F").contains(List("A" -> 0, "B" -> 1, "D" -> 2, "F" -> 3)))
+      assert(bfs.findPath("missing").isEmpty)
     }
 
     test("BFS supports repeated independent runs") {
@@ -62,7 +63,7 @@ object TraverseTest extends TestSuite:
 
     test("DFS reconstructs paths in start-to-target order") {
       val dfs = DFS("A", neighbors)
-      val path = dfs.findPath("F")
+      val path = dfs.findPath("F").get
 
       assert(path.headOption.contains("A"))
       assert(path.lastOption.contains("F"))
@@ -96,9 +97,24 @@ object TraverseTest extends TestSuite:
 
       assert(dijkstra.search("Goal") == Some("Goal" -> 5))
       assert(
-        dijkstra.findPathWithCost("Goal") ==
+        dijkstra.findPathWithCost("Goal").contains(
           List("Start" -> 0, "B" -> 2, "A" -> 3, "Goal" -> 5)
+        )
       )
+    }
+
+    test("Dijkstra.long(...).distanceTo bridges to PriorityQueue for Long costs") {
+      val neighbors: String => Iterable[(String, Long)] = {
+        case "Start" => List("A" -> 5L, "B" -> 2L)
+        case "B"     => List("A" -> 1L, "Goal" -> 10L)
+        case "A"     => List("Goal" -> 2L)
+        case _       => Nil
+      }
+
+      val dijkstra = Dijkstra.long("Start", neighbors)
+      assert(dijkstra.distanceTo("Goal").contains(5L))
+      assert(dijkstra.distanceTo("Missing").isEmpty)
+      assert(dijkstra.search("Goal").contains("Goal" -> 5L))
     }
 
     test("Dijkstra supports repeated independent runs") {
@@ -135,8 +151,9 @@ object TraverseTest extends TestSuite:
 
       assert(aStar.search == Some("Goal" -> 5))
       assert(
-        aStar.findPathWithCost ==
+        aStar.findPathWithCost.contains(
           List("Start" -> 0, "B" -> 2, "A" -> 3, "Goal" -> 5)
+        )
       )
     }
 

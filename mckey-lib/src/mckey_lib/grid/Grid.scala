@@ -30,8 +30,12 @@ final class Grid[+A] private (
   def isEmpty: Boolean = cells.isEmpty
   def nonEmpty: Boolean = cells.nonEmpty
 
+  /** True when `pos` lies inside the dense rectangle `[0,width) × [0,height)`. */
   def contains(pos: Pos): Boolean =
     pos.x >= 0 && pos.x < width && pos.y >= 0 && pos.y < height
+
+  /** Alias for [[contains]] — emphasises geometric bounds, not “has a cell value”. */
+  inline def inBounds(pos: Pos): Boolean = contains(pos)
 
   private inline def index(pos: Pos): Int = pos.y * width + pos.x
   private inline def posAt(i: Int): Pos = Pos(i % width, i / width)
@@ -186,6 +190,42 @@ final class Grid[+A] private (
         .map(pos + _)
         .filter(contains)
         .filter(next => predicate(this, pos, next))
+
+  /** Flood fill from `start` over cells accepted by `canVisit`. */
+  def floodFill(
+      start: Pos,
+      canVisit: (Pos, A) => Boolean = (_, _) => true,
+      directions: Seq[Dir] = Dirs.Axis
+  ): Set[Pos] =
+    if !contains(start) || !canVisit(start, apply(start)) then Set.empty
+    else
+      val neighbors: Neighbors[Pos] = near(directions): (_, _, next) =>
+        canVisit(next, apply(next))
+      mckey_lib.traverse.BFS.floodFill(start, neighbors)
+
+  /** Connected components joined by adjacent cell pairs satisfying `same`. */
+  def components(
+      same: (A, A) => Boolean = _ == _,
+      directions: Seq[Dir] = Dirs.Axis
+  ): List[Set[Pos]] =
+    val remaining = scala.collection.mutable.Set.from(allPos)
+    val result = scala.collection.mutable.ListBuffer.empty[Set[Pos]]
+    while remaining.nonEmpty do
+      val start = remaining.head
+      val component = scala.collection.mutable.Set(start)
+      val toVisit = scala.collection.mutable.Queue(start)
+      remaining -= start
+      while toVisit.nonEmpty do
+        val current = toVisit.dequeue()
+        val adjacent = near(directions): (_, _, candidate) =>
+          remaining.contains(candidate) && same(apply(current), apply(candidate))
+        for next <- adjacent(current) do
+          remaining -= next
+          component += next
+          toVisit.enqueue(next)
+      remaining --= component
+      result += component.toSet
+    result.toList
 
   def mkString(
       cellSep: String = "",

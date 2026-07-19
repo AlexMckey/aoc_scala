@@ -24,7 +24,15 @@ final class MapGrid[A] private (
   def get(pos: Pos): Option[A] = cells.get(pos)
   def apply(pos: Pos): A = cells(pos)
   def getOrElse[B >: A](pos: Pos, default: => B): B = cells.getOrElse(pos, default)
+
+  /** True when `pos` is present in the sparse cell map (not merely inside [[bounds]]). */
   def contains(pos: Pos): Boolean = cells.contains(pos)
+
+  /** Alias for [[contains]] — sparse “has this key”. */
+  inline def hasCell(pos: Pos): Boolean = contains(pos)
+
+  /** True when `pos` lies inside the geometric [[bounds]] rectangle (may still lack a cell). */
+  def inBounds(pos: Pos): Boolean = bounds.contains(pos)
 
   // ============================================================================
   // ITERATORS
@@ -273,6 +281,10 @@ final class MapGrid[A] private (
 
   override def toString: String = mkString()
 
+  /** Equality is by cell map only. Custom [[bounds]] that still cover the same
+    * cells do not affect equality (two sparse maps with identical content are equal
+    * even if one was built with looser explicit bounds).
+    */
   override def equals(other: Any): Boolean =
     other match
       case that: MapGrid[?] => cells == that.cells

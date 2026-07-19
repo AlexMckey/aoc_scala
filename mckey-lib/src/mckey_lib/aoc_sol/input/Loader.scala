@@ -1,6 +1,6 @@
 package mckey_lib.aoc_sol.input
 
-import mckey_lib.aoc_sol.{AOCError, Day, EResult, Year}
+import mckey_lib.aoc_sol.{AOCError, Day, Year}
 
 import java.io.PrintWriter
 import java.net.URI
@@ -21,7 +21,7 @@ private[aoc_sol] class Loader(config: Config):
   private def dataPath(year: Year, day: Day): Path =
     Paths.get(config.dataDir, s"$year", f"day$day%02d.txt")
 
-  def loadData(year: Year, day: Day): EResult = 
+  def loadData(year: Year, day: Day): Either[AOCError, String] =
     val inputPath = dataPath(year, day)
 
     if Files.exists(inputPath) then
@@ -30,7 +30,7 @@ private[aoc_sol] class Loader(config: Config):
       requireToken.flatMap(token => downloadAndSave(year, day, token, inputPath))
     else Left(AOCError.DataLoadError(s"Input file not found: $inputPath"))
 
-  private def readFile(path: Path): EResult =
+  private def readFile(path: Path): Either[AOCError, String] =
     Using(Source.fromFile(path.toFile, FileCharset.name()))(_.mkString)
       .toEither
       .left
@@ -39,7 +39,7 @@ private[aoc_sol] class Loader(config: Config):
   private def requireToken: Either[AOCError, String] =
     config.aocToken.toRight(AOCError.DataLoadError("AoC token in Config is not present"))
 
-  private def downloadAndSave(year: Year, day: Day, token: String, savePath: Path): EResult =
+  private def downloadAndSave(year: Year, day: Day, token: String, savePath: Path): Either[AOCError, String] =
     for
       response <- send(buildRequest(year, day, token))
       body <- parseResponse(response)

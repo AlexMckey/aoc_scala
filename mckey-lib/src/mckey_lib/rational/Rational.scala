@@ -3,13 +3,13 @@ package mckey_lib.rational
 import scala.annotation.targetName
 import scala.util.Try
 
-case class Rational private (nominator: BigInt, denominator: BigInt) derives CanEqual:
+case class Rational private (numerator: BigInt, denominator: BigInt) derives CanEqual:
   override def toString: String =
-    if denominator == 1 then nominator.toString
-    else s"$nominator/$denominator"
+    if denominator == 1 then numerator.toString
+    else s"$numerator/$denominator"
 
-  infix def * (factor: BigInt): Rational = Rational(nominator * factor, denominator)
-  infix def / (factor: BigInt): Rational = Rational(nominator, denominator * factor)
+  infix def * (factor: BigInt): Rational = Rational(numerator * factor, denominator)
+  infix def / (factor: BigInt): Rational = Rational(numerator, denominator * factor)
 
 extension (x: Long)
   def toRational: Rational = Rational(BigInt(x), BigInt(1))
@@ -19,7 +19,7 @@ extension (x: Long)
   infix def * (r: Rational): Rational = r * x
 
   @targetName("divLongRational")
-  infix def / (r: Rational): Rational = Rational(r.denominator * x, r.nominator)
+  infix def / (r: Rational): Rational = Rational(r.denominator * x, r.numerator)
 
 extension (s: String)
   def toRational: Rational =
@@ -44,20 +44,20 @@ object Rational extends Fractional[Rational]:
   override def plus(x: Rational, y: Rational): Rational =
     val g = x.denominator.gcd(y.denominator)
     val k = (x.denominator / g) * y.denominator // BigInt LCM
-    val num = x.nominator * (k / x.denominator) + y.nominator * (k / y.denominator)
+    val num = x.numerator * (k / x.denominator) + y.numerator * (k / y.denominator)
     Rational(num, k)
 
   override def minus(x: Rational, y: Rational): Rational =
     val g = x.denominator.gcd(y.denominator)
     val k = (x.denominator / g) * y.denominator
-    val num = x.nominator * (k / x.denominator) - y.nominator * (k / y.denominator)
+    val num = x.numerator * (k / x.denominator) - y.numerator * (k / y.denominator)
     Rational(num, k)
 
   override def times(x: Rational, y: Rational): Rational =
-    Rational(x.nominator * y.nominator, x.denominator * y.denominator)
+    Rational(x.numerator * y.numerator, x.denominator * y.denominator)
 
   override def negate(x: Rational): Rational =
-    new Rational(-x.nominator, x.denominator)
+    new Rational(-x.numerator, x.denominator)
 
   override def fromInt(x: Int): Rational = Rational(BigInt(x), BigInt(1))
 
@@ -72,22 +72,22 @@ object Rational extends Fractional[Rational]:
       Numeric.BigIntIsIntegral.parseString(x.trim).map(b => Rational(b, BigInt(1)))
     case _ => None
 
-  override def toLong(x: Rational): Long = (x.nominator / x.denominator).toLong
+  override def toLong(x: Rational): Long = (x.numerator / x.denominator).toLong
   override def toInt(x: Rational): Int = toLong(x).toInt
-  override def toDouble(x: Rational): Double = x.nominator.toDouble / x.denominator.toDouble
+  override def toDouble(x: Rational): Double = x.numerator.toDouble / x.denominator.toDouble
   override def toFloat(x: Rational): Float = toDouble(x).toFloat
-  override def abs(x: Rational): Rational = new Rational(x.nominator.abs, x.denominator)
+  override def abs(x: Rational): Rational = new Rational(x.numerator.abs, x.denominator)
 
   // Ordering implementation.
 
   override def compare(x: Rational, y: Rational): Int =
     val g = x.denominator.gcd(y.denominator)
     val k = (x.denominator / g) * y.denominator
-    val xn = x.nominator * (k / x.denominator)
-    val yn = y.nominator * (k / y.denominator)
+    val xn = x.numerator * (k / x.denominator)
+    val yn = y.numerator * (k / y.denominator)
     xn.compare(yn)
 
   // Fractional implementation.
 
   override def div(x: Rational, y: Rational): Rational =
-    Rational(x.nominator * y.denominator, y.nominator * x.denominator)
+    Rational(x.numerator * y.denominator, y.numerator * x.denominator)

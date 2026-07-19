@@ -55,21 +55,55 @@ final class Dijkstra[A](val start: A, private val neighbors: NeighborsWithCost[A
   override def traverse(target: A): Map[A, Int] =
     run(Some((node, _) => node == target), trackParents = false).bestCost.toMap
 
-  override def findPath(goal: A => Boolean): List[A] =
+  override def findPath(goal: A => Boolean): Option[List[A]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
-      case (Some((target, _)), Some(cameFrom)) => Search.reconstructPath(target, cameFrom)
-      case _                                   => Nil
+      case (Some((target, _)), Some(cameFrom)) => Some(Search.reconstructPath(target, cameFrom))
+      case _                                   => None
 
-  override def findPathWithCost(goal: A => Boolean): List[(A, Int)] =
+  override def findPathWithCost(goal: A => Boolean): Option[List[(A, Int)]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((target, _)), Some(cameFrom)) =>
-        Search.withCosts(Search.reconstructPath(target, cameFrom), result.bestCost)
-      case _ => Nil
+        Some(Search.withCosts(Search.reconstructPath(target, cameFrom), result.bestCost))
+      case _ => None
 
 end Dijkstra
+
+/** Dijkstra with `Long` edge costs (soft bridge to [[mckey_lib.queue.PriorityQueue]]).
+  *
+  * Same call shape as Int [[Dijkstra]]: `Dijkstra.long(start, neighbors).distanceTo(target)`.
+  * Path reconstruction is not provided — only minimum distance.
+  */
+final class DijkstraLong[A](val start: A, private val neighbors: A => Iterable[(A, Long)]):
+  /** Minimum total cost from [[start]] to `target`, if reachable. */
+  def distanceTo(target: A): Option[Long] =
+    import mckey_lib.queue.{Priority, PriorityQueue}
+    given Priority[A, A, Long] = Priority.least[A, Long, A](identity)
+    PriorityQueue
+      .dijkstraOpt(start):
+        node =>
+          if node == target then Right(())
+          else Left(neighbors(node))
+      .map(_._2)
+
+  def search(target: A): Option[(A, Long)] =
+    distanceTo(target).map(target -> _)
+
+  def hasPathTo(target: A): Boolean =
+    distanceTo(target).isDefined
 
 object Dijkstra:
   def apply[A](start: A, neighbors: NeighborsWithCost[A]): Dijkstra[A] =
     new Dijkstra(start, neighbors)
+
+  /** Weighted search with `Long` costs when totals may exceed `Int.MaxValue`.
+    *
+    * Prefer the Int [[Dijkstra]] / [[PathSearch]] API when costs fit in `Int`.
+    *
+    * {{{
+    * Dijkstra.long(start, neighbors).distanceTo(goal)
+    * }}}
+    */
+  def long[A](start: A, neighbors: A => Iterable[(A, Long)]): DijkstraLong[A] =
+    DijkstraLong(start, neighbors)

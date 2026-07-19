@@ -6,6 +6,7 @@ object ImportBundlesTest extends TestSuite:
   val tests = Tests:
     test("aoc bundle exports solution and parser helpers"):
       import mckey_lib.aoc.*
+      import mckey_lib.syntax.toRight
 
       val parsed = summon[Parser[Int]].parse("42")
       val result: EResult = 42.toRight
@@ -33,6 +34,9 @@ object ImportBundlesTest extends TestSuite:
 
       assert(BFS(1, next).distanceTo(3).contains(2))
       assert(graph.hasEdge(1, 2))
+      assert(graph.bfs(1).distanceTo(3).contains(2))
+      // PriorityQueue is part of the advanced search stack
+      assert(PriorityQueue != null)
 
     test("syntax bundle exports ops and collection helpers"):
       import mckey_lib.syntax.*

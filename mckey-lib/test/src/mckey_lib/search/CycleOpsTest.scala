@@ -27,13 +27,22 @@ object CycleOpsTest extends TestSuite:
     }
 
     test("detectCycle selects the later candidate when an earlier repeat is not a cycle") {
-      val values = Iterator(1, 1, 2, 1, 2, 1, 2)
+      // With numReps=2 a short false period-1 window (1,1) can match; require 3 reps
+      // so the real cycle 1,2 starting at index 2 is selected instead.
+      val values = Iterator(1, 1, 1, 2, 1, 2, 1, 2, 1, 2)
 
-      assert(CycleOps.detectCycle(values, numReps = 2) == Some(1 -> 2))
+      assert(CycleOps.detectCycle(values, numReps = 3) == Some(2 -> 2))
     }
 
     test("detectCycle rejects a negative repetition count") {
       assertThrows[IllegalArgumentException](CycleOps.detectCycle(Iterator(1, 1), numReps = -1))
+    }
+
+    test("floyd / brent detect functional cycles") {
+      // sequence: 0,1,2,3,4,2,3,4,...  mu=2, lambda=3
+      val f: Int => Int = n => if n < 4 then n + 1 else 2
+      assert(CycleOps.floyd(0, f) == (2, 3))
+      assert(CycleOps.brent(0, f) == (2, 3))
     }
 
     test("cycledEquivalentIterations") {

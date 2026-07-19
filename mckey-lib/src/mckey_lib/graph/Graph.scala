@@ -1,5 +1,8 @@
 package mckey_lib.graph
 
+import mckey_lib.Neighbors
+import mckey_lib.traverse.{BFS, TSort}
+
 case class Edge[V](from: V, to: V) derives CanEqual:
   override def toString: String = s"$from->$to"
   def reverse: Edge[V] = Edge(to, from)
@@ -13,6 +16,9 @@ class Graph[V] (
   override def equals(other: Any): Boolean = other match
     case o: Graph[V] @unchecked => vertices == o.vertices && edges == o.edges
     case _ => false
+
+  override def hashCode(): Int =
+    31 * vertices.hashCode() + edges.hashCode()
 
   def edges: Set[Edge[V]] = outgoingEdges.values.flatten.toSet
 
@@ -41,25 +47,19 @@ class Graph[V] (
   def shortestPaths(start: V, goal: V): Iterator[List[Edge[V]]] =
     ShortestPaths(start, goal, outgoingEdges.getOrElse(_, Set.empty), _.from, _.to)
 
-  /** Topologically sorts the graph in O(V + E), or reports the first detected cycle. */
+  /** Topologically sorts the graph in O(V + E), or reports the first detected cycle.
+    *
+    * Edge orientation: `A -> B` means **A comes before B** in a valid order.
+    * Implemented via [[TSort]] with dependency map `v -> incomingNeighbors(v)`.
+    */
   def toposort: Either[String, List[V]] =
-    val visited  = scala.collection.mutable.Set.empty[V]
-    val visiting = scala.collection.mutable.Set.empty[V]
-    val result   = scala.collection.mutable.ListBuffer.empty[V]
+    val dependencies = vertices.iterator.map(v => v -> incomingNeighbors(v)).toMap
+    TSort(vertices, dependencies)
 
-    scala.util.boundary:
-      def visit(node: V): Unit =
-        if visiting.contains(node) then
-          scala.util.boundary.break(Left(s"Cycle detected at node: $node"))
-        if !visited.contains(node) then
-          visiting.add(node)
-          for edge <- outgoingEdges.getOrElse(node, Set.empty) do visit(edge.to)
-          visiting.remove(node)
-          visited.add(node)
-          result.prepend(node)
+  /** Outgoing adjacency as a [[Neighbors]] function for [[BFS]] / [[mckey_lib.traverse.DFS]]. */
+  def asNeighbors: Neighbors[V] = neighbors
 
-      for v <- vertices do visit(v)
-      Right(result.toList)
+  def bfs(start: V): BFS[V] = BFS(start, asNeighbors)
 
   def neighbors(v: V): Set[V] = outgoingEdges.getOrElse(v, Set.empty).map(_.to)
   def incomingNeighbors(v: V): Set[V] = incomingEdges.getOrElse(v, Set.empty).map(_.from)
@@ -71,6 +71,10 @@ class Graph[V] (
   def edgeCount: Int = edges.size
   def isEmpty: Boolean = vertices.isEmpty
   def nonEmpty: Boolean = !isEmpty
+
+  /** Strongly connected components (Kosaraju), each component as a set of vertices. */
+  def stronglyConnectedComponents: List[Set[V]] =
+    SCC.kosaraju(vertices, neighbors, incomingNeighbors)
 
 object Graph:
   def fromEdges[V](edges: IterableOnce[Edge[V]])(using CanEqual[V, V]): Graph[V] =

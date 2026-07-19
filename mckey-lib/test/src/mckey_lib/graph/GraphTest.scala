@@ -1,5 +1,6 @@
 package mckey_lib.graph
 
+import mckey_lib.traverse.BFS
 import utest.*
 
 object GraphTest extends TestSuite:
@@ -241,6 +242,35 @@ object GraphTest extends TestSuite:
       val g1 = Graph.fromEdges(List(Edge(1, 2), Edge(2, 3)))
       val g2 = Graph.fromEdges(List(Edge(1, 3)))
       assert(g1 != g2)
+    }
+
+    test("equals/hashCode — equal graphs share hash and work in HashSet") {
+      val g1 = Graph.fromEdges(List(Edge(1, 2), Edge(2, 3)))
+      val g2 = Graph.fromEdges(List(Edge(2, 3), Edge(1, 2)))
+      assert(g1.hashCode() == g2.hashCode())
+      assert(Set(g1).contains(g2))
+    }
+
+    test("asNeighbors / bfs bridge to traverse") {
+      val g = Graph.fromEdges(List(Edge(1, 2), Edge(2, 3)))
+      assert(g.bfs(1).distanceTo(3).contains(2))
+      assert(BFS(1, g.asNeighbors).distanceTo(3).contains(2))
+    }
+
+    test("stronglyConnectedComponents via Kosaraju") {
+      val g = Graph.fromEdges(List(
+        Edge(1, 2), Edge(2, 3), Edge(3, 1),
+        Edge(3, 4), Edge(4, 5), Edge(5, 4)
+      ))
+      val components = g.stronglyConnectedComponents.map(_.toSet).toSet
+      assert(components == Set(Set(1, 2, 3), Set(4, 5)))
+    }
+
+    test("stronglyConnectedComponents keeps isolated and self-loop vertices") {
+      val g = Graph.fromEdges(List(Edge(1, 1), Edge(2, 3)))
+      val components = g.stronglyConnectedComponents.toSet
+
+      assert(components == Set(Set(1), Set(2), Set(3)))
     }
 
     // ======================================================================

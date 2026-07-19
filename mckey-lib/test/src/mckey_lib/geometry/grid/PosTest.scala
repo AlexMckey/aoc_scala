@@ -102,6 +102,20 @@ object PosTest extends TestSuite:
       assert((left cross right) == -26L)
     }
 
+    test("shoelace and Pick preserve integer-area preconditions") {
+      val square = Vector(Pos(0, 0), Pos(4, 0), Pos(4, 3), Pos(0, 3))
+      val halfUnitTriangle = Vector(Pos(0, 0), Pos(1, 0), Pos(0, 1))
+
+      assert(Pos.shoelace(square) == 12L)
+      assert(Pos.shoelace2(square) == 24L)
+      assert(Pos.picks(interior = 6L, boundary = 8L) == 9L)
+      assert(Pos.picks2(interior = 6L, boundary = 8L) == 18L)
+      assert(Pos.shoelace2(halfUnitTriangle) == 1L)
+      assert(Pos.picks2(interior = 0L, boundary = 3L) == 1L)
+      assertThrows[IllegalArgumentException](Pos.shoelace(halfUnitTriangle))
+      assertThrows[IllegalArgumentException](Pos.picks(interior = 0L, boundary = 3L))
+    }
+
     test("angle / distance compute angle and Euclidean distance to a point") {
       val pos = Pos(0, 0)
 
@@ -265,6 +279,17 @@ object PosTest extends TestSuite:
       assert(unit.dimensions == (2, 2))
       assert(unit.area == 4L)
       assert(unit.iterator.toSet == Set(Pos(1, 2), Pos(2, 2), Pos(1, 3), Pos(2, 3)))
+    }
+
+    test("Box inflate and deflate require non-negative amounts") {
+      val box = Box(Pos(1, 1), Pos(3, 3))
+
+      assert(box.inflate(1) == Box(Pos(0, 0), Pos(4, 4)))
+      assert(box.deflate(1) == Box(Pos(2, 2), Pos(2, 2)))
+      assert(box.deflate(2) == Box.Empty)
+      assertThrows[IllegalArgumentException](box.inflate(-1))
+      assertThrows[IllegalArgumentException](box.deflate(-1))
+      assertThrows[IllegalArgumentException](box.deflate(Int.MinValue))
     }
 
     test("Pos.latticeLine uses the greatest-common-divisor step") {

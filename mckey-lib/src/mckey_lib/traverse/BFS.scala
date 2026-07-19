@@ -41,18 +41,18 @@ final class BFS[A](val start: A, private val neighbors: Neighbors[A]) extends Pa
   override def traverse(target: A): Map[A, Int] =
     run(Some((node, _) => node == target), trackParents = false).distances.toMap
 
-  override def findPath(goal: A => Boolean): List[A] =
+  override def findPath(goal: A => Boolean): Option[List[A]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
-      case (Some((target, _)), Some(cameFrom)) => Search.reconstructPath(target, cameFrom)
-      case _                                   => Nil
+      case (Some((target, _)), Some(cameFrom)) => Some(Search.reconstructPath(target, cameFrom))
+      case _                                   => None
 
-  override def findPathWithCost(goal: A => Boolean): List[(A, Int)] =
+  override def findPathWithCost(goal: A => Boolean): Option[List[(A, Int)]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((target, _)), Some(cameFrom)) =>
-        Search.withCosts(Search.reconstructPath(target, cameFrom), result.distances)
-      case _ => Nil
+        Some(Search.withCosts(Search.reconstructPath(target, cameFrom), result.distances))
+      case _ => None
 
   def floodFill: Set[A] =
     val seen = mutable.Set[A](start)
@@ -73,6 +73,29 @@ object BFS:
 
   def floodFill[A](start: A, neighbors: Neighbors[A]): Set[A] =
     BFS(start, neighbors).floodFill
+
+  /** Multi-source BFS distances. All starts have distance 0. */
+  def distancesFrom[A](starts: Iterable[A], neighbors: Neighbors[A]): Map[A, Int] =
+    val distances = mutable.Map.empty[A, Int]
+    val toVisit = mutable.Queue.empty[A]
+    starts.foreach: start =>
+      if !distances.contains(start) then
+        distances(start) = 0
+        toVisit.enqueue(start)
+
+    while toVisit.nonEmpty do
+      val current = toVisit.dequeue()
+      val distance = distances(current)
+      for neighbor <- neighbors(current) do
+        if !distances.contains(neighbor) then
+          distances(neighbor) = distance + 1
+          toVisit.enqueue(neighbor)
+
+    distances.toMap
+
+  /** Multi-source flood fill (union of reachable sets from every start). */
+  def floodFill[A](starts: Iterable[A], neighbors: Neighbors[A]): Set[A] =
+    distancesFrom(starts, neighbors).keySet
 
   def components[A](starts: Set[A])(neighbors: Neighbors[A]): List[Set[A]] =
     @tailrec

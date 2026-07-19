@@ -42,9 +42,7 @@ private[aoc_sol] object SolutionRunner:
       solution: RunnableAoCSol[?],
       config: Config
   ): Either[AOCError, String] =
-    new Loader(config).loadData(solution.id.year, solution.id.day).flatMap:
-      case input: String => Right(input)
-      case _             => Left(AOCError.DataLoadError("Expected input as String"))
+    new Loader(config).loadData(solution.id.year, solution.id.day)
 
   private def executeSafely(
       solution: RunnableAoCSol[?],

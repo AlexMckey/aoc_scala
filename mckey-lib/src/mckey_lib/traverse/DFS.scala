@@ -34,24 +34,32 @@ final class DFS[A](val start: A, private val neighbors: Neighbors[A]) extends Pa
   override def search(goal: (A, Int) => Boolean): Option[(A, Int)] =
     run(Some(goal), trackParents = false).found
 
+  /** Discovery-depth map (DFS order). Not shortest-path distances — use [[BFS]] for those. */
   override def traverse: Map[A, Int] =
     run(None, trackParents = false).depths.toMap
 
   override def traverse(target: A): Map[A, Int] =
     run(Some((node, _) => node == target), trackParents = false).depths.toMap
 
-  override def findPath(goal: A => Boolean): List[A] =
+  /** Discovery depth of `target` in DFS order (not BFS distance). */
+  def depthTo(target: A): Option[Int] =
+    search(target).map(_._2)
+
+  /** Alias for [[traverse]] emphasising that values are discovery depths. */
+  def depths: Map[A, Int] = traverse
+
+  override def findPath(goal: A => Boolean): Option[List[A]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
-      case (Some((target, _)), Some(cameFrom)) => Search.reconstructPath(target, cameFrom)
-      case _                                   => Nil
+      case (Some((target, _)), Some(cameFrom)) => Some(Search.reconstructPath(target, cameFrom))
+      case _                                   => None
 
-  override def findPathWithCost(goal: A => Boolean): List[(A, Int)] =
+  override def findPathWithCost(goal: A => Boolean): Option[List[(A, Int)]] =
     val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((target, _)), Some(cameFrom)) =>
-        Search.withCosts(Search.reconstructPath(target, cameFrom), result.depths)
-      case _ => Nil
+        Some(Search.withCosts(Search.reconstructPath(target, cameFrom), result.depths))
+      case _ => None
 
   def findAllPaths(goal: A => Boolean): List[List[A]] =
     val result = mutable.ListBuffer.empty[List[A]]

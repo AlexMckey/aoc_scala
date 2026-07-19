@@ -1,5 +1,6 @@
-import mckey_lib.algo.*
-import mckey_lib.grids.*
+import mckey_lib.geometry.grid.Dirs
+import mckey_lib.grid.CharGrid
+import mckey_lib.traverse.BFS
 
 val sample =
   """###############
@@ -22,7 +23,7 @@ val grid = CharGrid.fromString(sample)
 val start = grid.posOf('S').get
 val end = grid.posOf('E').get
 val neighbors = grid.near(Dirs.Axis)((g, _, next) => g(next) != '#')
-val path = BFS(start, neighbors).findPathWithCost(end)
+val path = BFS(start, neighbors).findPathWithCost(end).get
 
 def cheatSavings(maxDuration: Int): Map[Long, Int] =
   (for

@@ -68,3 +68,68 @@ object CycleOps:
     val numberOfPeriods = (target - start) / cycle
     val increasePerPeriod = valueAtEnd - valueAtStart
     valueAtStart + numberOfPeriods * increasePerPeriod + increaseAtEquivalent
+
+  /** Floyd's tortoise-and-hare cycle detection on an eventually cyclic function `f`.
+    *
+    * Requires repeated application of `f` from `start` to enter a cycle; it
+    * does not terminate for a non-cyclic infinite sequence.
+    *
+    * @return `(mu, lambda)` — start index of the cycle and its period
+    */
+  def floyd[A](start: A, f: A => A)(using CanEqual[A, A]): (Int, Int) =
+    var tortoise = f(start)
+    var hare = f(f(start))
+    while tortoise != hare do
+      tortoise = f(tortoise)
+      hare = f(f(hare))
+
+    var mu = 0
+    tortoise = start
+    while tortoise != hare do
+      tortoise = f(tortoise)
+      hare = f(hare)
+      mu += 1
+
+    var lambda = 1
+    hare = f(tortoise)
+    while tortoise != hare do
+      hare = f(hare)
+      lambda += 1
+
+    (mu, lambda)
+
+  /** Brent's cycle detection — usually fewer `f` calls than Floyd.
+    *
+    * Requires repeated application of `f` from `start` to enter a cycle; it
+    * does not terminate for a non-cyclic infinite sequence.
+    *
+    * @return `(mu, lambda)` — start index of the cycle and its period
+    */
+  def brent[A](start: A, f: A => A)(using CanEqual[A, A]): (Int, Int) =
+    var power = 1
+    var lambda = 1
+    var tortoise = start
+    var hare = f(start)
+
+    while tortoise != hare do
+      if power == lambda then
+        tortoise = hare
+        power *= 2
+        lambda = 0
+      hare = f(hare)
+      lambda += 1
+
+    tortoise = start
+    hare = start
+    var i = 0
+    while i < lambda do
+      hare = f(hare)
+      i += 1
+
+    var mu = 0
+    while tortoise != hare do
+      tortoise = f(tortoise)
+      hare = f(hare)
+      mu += 1
+
+    (mu, lambda)

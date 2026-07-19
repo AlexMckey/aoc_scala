@@ -62,19 +62,19 @@ final class AStar[A](val start: A,
   def search: Option[(A, Int)] =
     run(stopAtTarget = true, trackParents = false).found
 
-  def findPath: List[A] =
+  def findPath: Option[List[A]] =
     val result = run(stopAtTarget = true, trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((foundTarget, _)), Some(cameFrom)) =>
-        Search.reconstructPath(foundTarget, cameFrom)
-      case _ => Nil
+        Some(Search.reconstructPath(foundTarget, cameFrom))
+      case _ => None
 
-  def findPathWithCost: List[(A, Int)] =
+  def findPathWithCost: Option[List[(A, Int)]] =
     val result = run(stopAtTarget = true, trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((foundTarget, _)), Some(cameFrom)) =>
-        Search.withCosts(Search.reconstructPath(foundTarget, cameFrom), result.bestCost)
-      case _ => Nil
+        Some(Search.withCosts(Search.reconstructPath(foundTarget, cameFrom), result.bestCost))
+      case _ => None
 
   def traverse: Map[A, Int] =
     run(stopAtTarget = false, trackParents = false).bestCost.toMap

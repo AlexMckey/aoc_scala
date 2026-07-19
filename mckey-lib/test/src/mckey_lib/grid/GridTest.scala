@@ -111,6 +111,12 @@ object GridTest extends TestSuite:
         "aeiou".contains(g(next))
       assert(onlyVowels(Pos(1, 0)) == Vector(Pos(1, 1), Pos(0, 0)))
 
+    test("components compare adjacent cells, not only the component start"):
+      val values = Grid.fromRows(Seq(Seq(1, 2, 3)))
+      val components = values.components((left, right) => (left - right).abs <= 1)
+
+      assert(components == List(Set(Pos(0, 0), Pos(1, 0), Pos(2, 0))))
+
     test("rendering"):
       assert(grid.mkString() == "abc\ndef")
       assert(grid.mkString(" ", " / ") == "a b c / d e f")

@@ -39,6 +39,11 @@ case class IntervalSet private (private val intervals: List[Interval]) derives C
   def ∩(that: IntervalSet): IntervalSet  = intersection(that)
   def \(that: IntervalSet): IntervalSet  = difference(that)
 
+  /** Shifts every interval by `delta`. */
+  def shift(delta: Long): IntervalSet =
+    if delta == 0L then this
+    else IntervalSet.fromList(intervals.map(_.shift(delta)))
+
   def toList: List[Interval] = intervals
   def toVector: Vector[Interval] = intervals.toVector
   def iterator: Iterator[Interval] = intervals.iterator

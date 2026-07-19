@@ -22,13 +22,16 @@ trait Search[A]:
     search(target).map(_._2)
 
 trait PathSearch[A] extends Search[A]:
-  def findPath(goal: A => Boolean): List[A]
-  def findPathWithCost(goal: A => Boolean): List[(A, Int)]
+  /** Shortest / discovery path to a node matching `goal`, if any. */
+  def findPath(goal: A => Boolean): Option[List[A]]
 
-  def findPath(target: A): List[A] =
+  /** Path nodes paired with cumulative cost/depth, if any. */
+  def findPathWithCost(goal: A => Boolean): Option[List[(A, Int)]]
+
+  def findPath(target: A): Option[List[A]] =
     findPath(_ == target)
 
-  def findPathWithCost(target: A): List[(A, Int)] =
+  def findPathWithCost(target: A): Option[List[(A, Int)]] =
     findPathWithCost(_ == target)
 
 private[traverse] object Search:

@@ -34,7 +34,7 @@ final case class Pos(x: Int = 0, y: Int = 0):
   /** Negates both coordinates. */
   def unary_- : Pos = Pos(-x, -y)
 
-  /** Scalar multiplication. */
+  /** Scalar multiplication (silent Int wraparound). Prefer [[*!]] when overflow must fail. */
   infix def *(k: Int): Pos = Pos(x * k, y * k)
 
   /** Scalar division. */
@@ -42,11 +42,23 @@ final case class Pos(x: Int = 0, y: Int = 0):
     require(k != 0, s"Division by zero: $this / $k")
     Pos(x / k, y / k)
 
-  /** Vector addition. */
+  /** Vector addition (silent Int wraparound). Prefer [[+!]] when overflow must fail. */
   infix def +(other: Pos): Pos = Pos(x + other.x, y + other.y)
 
-  /** Vector subtraction. */
+  /** Vector subtraction (silent Int wraparound). Prefer [[-!]] when overflow must fail. */
   infix def -(other: Pos): Pos = Pos(x - other.x, y - other.y)
+
+  /** Checked vector addition; throws [[ArithmeticException]] on overflow. */
+  infix def +!(other: Pos): Pos =
+    Pos(Math.addExact(x, other.x), Math.addExact(y, other.y))
+
+  /** Checked vector subtraction; throws [[ArithmeticException]] on overflow. */
+  infix def -!(other: Pos): Pos =
+    Pos(Math.subtractExact(x, other.x), Math.subtractExact(y, other.y))
+
+  /** Checked scalar multiplication; throws [[ArithmeticException]] on overflow. */
+  infix def *!(k: Int): Pos =
+    Pos(Math.multiplyExact(x, k), Math.multiplyExact(y, k))
 
   /** Positive modulo (always returns non-negative result). */
   infix def %%(other: Pos): Pos =
@@ -85,6 +97,16 @@ final case class Pos(x: Int = 0, y: Int = 0):
   /** Manhattan distance to another position (default to origin). */
   infix def manhattanDistance(p: Pos = Pos.Zero): Long =
     (x -< p.x).abs + (y -< p.y).abs
+
+  /** Chebyshev distance (king-move / 8-neighbor metric), default to origin. */
+  infix def chebyshevDistance(p: Pos = Pos.Zero): Long =
+    (x -< p.x).abs max (y -< p.y).abs
+
+  /** Squared Euclidean distance (no floating point). */
+  def squaredDistanceTo(p: Pos = Pos.Zero): Long =
+    val dx = x -< p.x
+    val dy = y -< p.y
+    Math.addExact(Math.multiplyExact(dx, dx), Math.multiplyExact(dy, dy))
 
   /** Angle in degrees to another position (default to origin). */
   def angle(p: Pos = Pos.Zero): Double =
@@ -244,6 +266,39 @@ object Pos:
   /** Computes the smallest Box containing all supplied positions. */
   def boundingBox(xs: IterableOnce[Pos]): Box = Box.bounding(xs)
 
+  /** Absolute integer polygon area via the shoelace formula.
+    *
+    * Vertices should be ordered along the boundary (CW or CCW). Requires an
+    * integer area; use [[shoelace2]] for polygons with half-integer area.
+    */
+  def shoelace(points: Vector[Pos]): Long =
+    val doubledArea = shoelace2(points)
+    require(doubledArea % 2L == 0L, s"Polygon area is not an integer: $doubledArea/2")
+    doubledArea / 2L
+
+  /** Doubled absolute shoelace area (always an integer for lattice polygons). */
+  def shoelace2(points: Vector[Pos]): Long =
+    if points.size < 3 then 0L
+    else
+      var sum = 0L
+      var i = 0
+      while i < points.size do
+        val cur = points(i)
+        val next = points((i + 1) % points.size)
+        sum = Math.addExact(sum, cur.cross(next))
+        i += 1
+      Math.abs(sum)
+
+  /** Doubled area from Pick's theorem: `2 * interior + boundary - 2`. */
+  def picks2(interior: Long, boundary: Long): Long =
+    Math.subtractExact(Math.addExact(Math.multiplyExact(interior, 2L), boundary), 2L)
+
+  /** Integer area from Pick's theorem. Use [[picks2]] for half-integer areas. */
+  def picks(interior: Long, boundary: Long): Long =
+    val doubledArea = picks2(interior, boundary)
+    require(doubledArea % 2L == 0L, s"Pick's theorem gives a non-integer area: $doubledArea/2")
+    doubledArea / 2L
+
   /** Walks `count` steps from start in one direction, excluding the start position. */
   def walk(start: Pos, dir: Dir, count: Int): Iterator[Pos] =
     require(count >= 0, s"Walk step count must be non-negative, got $count")
@@ -316,6 +371,13 @@ object Pos:
 extension (p: Pair[Int])
   /** Converts an Int pair to Pos, interpreting the pair as (x, y). */
   def asPos: Pos = Pos(p(0), p(1))
+
+extension (points: Vector[Pos])
+  /** Absolute lattice polygon area via shoelace. */
+  def polygonArea: Long = Pos.shoelace(points)
+
+  /** Doubled absolute shoelace area. */
+  def polygonArea2: Long = Pos.shoelace2(points)
 
 /** Ordering for row-major traversal: y first, then x. */
 given posOrdering: Ordering[Pos] = Ordering.by(p => (p.y, p.x)) // Row-major order: y, then x.

@@ -7,10 +7,10 @@ sealed trait Box derives CanEqual:
   /** is Box nonempty */
   def nonEmpty: Boolean = !isEmpty
 
-  /** Area of the box (as Int). */
+  /** Number of included lattice points as Long (safe for large boxes). */
   def area: Long
 
-  /** Area of the box (as Long to avoid overflow). */
+  /** Same as [[area]], but as Int when it fits (throws if larger than Int.MaxValue). */
   def size: Int =
     require(area <= Int.MaxValue, s"Box area is too large for Int: $area")
     area.toInt
@@ -43,6 +43,21 @@ sealed trait Box derives CanEqual:
   /** Expands this box as needed to include a point. */
   def expandToInclude(p: Pos): Box
 
+  /** Grows the box by a non-negative `by` cells on every side. Empty stays empty. */
+  def inflate(by: Int): Box
+
+  /** Shrinks the box by a non-negative `by` cells on every side. May become empty. */
+  def deflate(by: Int): Box
+
+  /** Four corners of a non-empty box (bl, br, ur, ul). Empty → Nil. */
+  def corners: List[Pos]
+
+  /** Number of lattice points on the boundary (inclusive). Empty → 0. */
+  def perimeter: Long
+
+  /** Iterator over boundary lattice points (no interior). */
+  def edgePositions: Iterator[Pos]
+
   /** Convert Box to Option: Empty => None, NonEmpty => Some */
   def toOption: Option[Box.NonEmpty] =
     this match
@@ -63,6 +78,20 @@ object Box:
     override def intersect(b: Box): Box = Empty
 
     override def expandToInclude(p: Pos): Box = NonEmpty(p, p)
+
+    override def inflate(by: Int): Box =
+      require(by >= 0, s"Inflate amount must be non-negative, got $by")
+      Empty
+
+    override def deflate(by: Int): Box =
+      require(by >= 0, s"Deflate amount must be non-negative, got $by")
+      Empty
+
+    override def corners: List[Pos] = Nil
+
+    override def perimeter: Long = 0L
+
+    override def edgePositions: Iterator[Pos] = Iterator.empty
 
     override def toString: String = "[]"
 
@@ -121,6 +150,52 @@ object Box:
     override def expandToInclude(p: Pos): Box =
       if contains(p) then this
       else NonEmpty(bl min p, ur max p)
+
+    override def inflate(by: Int): Box =
+      require(by >= 0, s"Inflate amount must be non-negative, got $by")
+      if by == 0 then this
+      else
+        val minX = Math.subtractExact(bl.x, by)
+        val minY = Math.subtractExact(bl.y, by)
+        val maxX = Math.addExact(ur.x, by)
+        val maxY = Math.addExact(ur.y, by)
+        if minX <= maxX && minY <= maxY then NonEmpty(Pos(minX, minY), Pos(maxX, maxY))
+        else Empty
+
+    override def deflate(by: Int): Box =
+      require(by >= 0, s"Deflate amount must be non-negative, got $by")
+      if by == 0 then this
+      else
+        val minX = Math.addExact(bl.x, by)
+        val minY = Math.addExact(bl.y, by)
+        val maxX = Math.subtractExact(ur.x, by)
+        val maxY = Math.subtractExact(ur.y, by)
+        if minX <= maxX && minY <= maxY then NonEmpty(Pos(minX, minY), Pos(maxX, maxY))
+        else Empty
+
+    override def corners: List[Pos] =
+      val br = Pos(ur.x, bl.y)
+      val ul = Pos(bl.x, ur.y)
+      if bl == ur then List(bl)
+      else if bl.x == ur.x || bl.y == ur.y then List(bl, ur)
+      else List(bl, br, ur, ul)
+
+    override def perimeter: Long =
+      if width == 1 && height == 1 then 1L
+      else if width == 1 then height.toLong
+      else if height == 1 then width.toLong
+      else 2L * (width.toLong + height.toLong) - 4L
+
+    override def edgePositions: Iterator[Pos] =
+      if width == 1 && height == 1 then Iterator.single(bl)
+      else if width == 1 then (bl.y to ur.y).iterator.map(y => Pos(bl.x, y))
+      else if height == 1 then (bl.x to ur.x).iterator.map(x => Pos(x, bl.y))
+      else
+        val top = (bl.x to ur.x).iterator.map(x => Pos(x, bl.y))
+        val bottom = (bl.x to ur.x).iterator.map(x => Pos(x, ur.y))
+        val left = (bl.y + 1 until ur.y).iterator.map(y => Pos(bl.x, y))
+        val right = (bl.y + 1 until ur.y).iterator.map(y => Pos(ur.x, y))
+        top ++ bottom ++ left ++ right
 
   def apply(bottomLeft: Pos, upperRight: Pos): Box =
     if bottomLeft.x <= upperRight.x && bottomLeft.y <= upperRight.y then

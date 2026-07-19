@@ -35,15 +35,35 @@ final case class Pos3D(x: Int = 0, y: Int = 0, z: Int = 0):
     require(k != 0, s"Division by zero: $this / $k")
     Pos3D(x / k, y / k, z / k)
 
-  /** Vector addition. */
+  /** Vector addition (silent Int wraparound). Prefer [[+!]] when overflow must fail. */
   infix def +(other: Pos3D): Pos3D = Pos3D(x + other.x, y + other.y, z + other.z)
 
-  /** Vector subtraction. */
+  /** Vector subtraction (silent Int wraparound). Prefer [[-!]] when overflow must fail. */
   infix def -(other: Pos3D): Pos3D = Pos3D(x - other.x, y - other.y, z - other.z)
+
+  /** Checked vector addition; throws [[ArithmeticException]] on overflow. */
+  infix def +!(other: Pos3D): Pos3D =
+    Pos3D(Math.addExact(x, other.x), Math.addExact(y, other.y), Math.addExact(z, other.z))
+
+  /** Checked vector subtraction; throws [[ArithmeticException]] on overflow. */
+  infix def -!(other: Pos3D): Pos3D =
+    Pos3D(
+      Math.subtractExact(x, other.x),
+      Math.subtractExact(y, other.y),
+      Math.subtractExact(z, other.z)
+    )
+
+  /** Checked scalar multiplication; throws [[ArithmeticException]] on overflow. */
+  infix def *!(k: Int): Pos3D =
+    Pos3D(Math.multiplyExact(x, k), Math.multiplyExact(y, k), Math.multiplyExact(z, k))
 
   /** Manhattan distance to another position. */
   def |-|(other: Pos3D): Long =
     (other.x -< x).abs + (other.y -< y).abs + (other.z -< z).abs
+
+  /** Chebyshev distance (max-norm) to another position. */
+  infix def chebyshevDistance(other: Pos3D): Long =
+    (other.x -< x).abs max (other.y -< y).abs max (other.z -< z).abs
 
   /** Squared Euclidean distance to another position. */
   def <->(other: Pos3D): Long =

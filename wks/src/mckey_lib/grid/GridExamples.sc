@@ -1,4 +1,4 @@
-import mckey_lib.grids.{Grid, MapGrid}
+import mckey_lib.{Grid, MapGrid}
 import mckey_lib.geometry.grid.*
 import mckey_lib.traverse.BFS
 
@@ -31,7 +31,7 @@ val gridExamples = {
   val neighbors = maze.near(Dirs.Axis): (grid, _, next) =>
     grid(next) != '#'
   val bfs = BFS(start, neighbors)
-  val path = bfs.findPath(end)
+  val path = bfs.findPath(end).get
   val pathCells = path.toSet -- Set(start, end)
   val renderedPath = maze.renderPos: (pos, char) =>
     if pathCells.contains(pos) then "*" else char.toString
