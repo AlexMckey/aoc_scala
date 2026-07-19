@@ -12,8 +12,8 @@ object BinarySearch:
                         (using n: Integral[N], ce: CanEqual[N, N]): (N, A) =
     val two = n.fromInt(2)
 
-    assert(!p(result(start)), s"Invariant failed: p(start) must be false, but it was true for $start")
-    assert(p(result(end)), s"Invariant failed: p(end) must be true, but it was false for $end")
+    require(!p(result(start)), s"Invariant failed: p(start) must be false, but it was true for $start")
+    require(p(result(end)), s"Invariant failed: p(end) must be true, but it was false for $end")
 
     @tailrec
     def rec(low: N, high: N): (N, A) =

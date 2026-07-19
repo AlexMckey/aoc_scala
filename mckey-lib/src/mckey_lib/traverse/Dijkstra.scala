@@ -4,6 +4,9 @@ import mckey_lib.NeighborsWithCost
 
 import scala.collection.mutable
 
+/** Shortest-path search for graphs with non-negative edge costs.
+  * Paths whose total cost exceeds `Int.MaxValue` are not representable and are skipped.
+  */
 final class Dijkstra[A](val start: A, private val neighbors: NeighborsWithCost[A]) extends PathSearch[A]:
 
   private final case class Entry(node: A, cost: Int)
@@ -16,9 +19,10 @@ final class Dijkstra[A](val start: A, private val neighbors: NeighborsWithCost[A
                                      bestCost: mutable.Map[A, Int],
                                      cameFrom: Option[mutable.Map[A, A]])
 
-  private def addCost(current: Int, edge: Int): Int =
+  private def addCost(current: Int, edge: Int): Option[Int] =
     require(edge >= 0, s"Dijkstra requires non-negative edge costs, got $edge")
-    Math.addExact(current, edge)
+    val candidate = current.toLong + edge
+    Option.when(candidate <= Int.MaxValue)(candidate.toInt)
 
   private def run(goal: Option[(A, Int) => Boolean], trackParents: Boolean): RunResult =
     val bestCost = mutable.Map[A, Int](start -> 0)
@@ -34,11 +38,11 @@ final class Dijkstra[A](val start: A, private val neighbors: NeighborsWithCost[A
           found = Some(entry.node -> entry.cost)
         else
           for (neighbor, edgeCost) <- neighbors(entry.node) do
-            val candidate = addCost(entry.cost, edgeCost)
-            if bestCost.get(neighbor).forall(candidate < _) then
-              bestCost(neighbor) = candidate
-              cameFrom.foreach(_(neighbor) = entry.node)
-              toVisit.enqueue(Entry(neighbor, candidate))
+            addCost(entry.cost, edgeCost).foreach: candidate =>
+              if bestCost.get(neighbor).forall(candidate < _) then
+                bestCost(neighbor) = candidate
+                cameFrom.foreach(_(neighbor) = entry.node)
+                toVisit.enqueue(Entry(neighbor, candidate))
 
     RunResult(found, bestCost, cameFrom)
 

@@ -17,20 +17,15 @@ sealed trait Interval derives CanEqual:
       val highCheck = if high.boundaryType == BoundaryType.Open then point < high.value else point <= high.value
       lowCheck && highCheck
 
-  def length: Long =
-    val exact = lengthBig
-    if exact.isValidLong then exact.toLong
-    else throw new ArithmeticException(s"Interval length exceeds Long range: $this")
-
-  def lengthBig: BigInt = this match
-    case _: Empty => BigInt(0)
+  def length: Long = this match
+    case _: Empty => 0L
     case NonEmpty(low, high) =>
-      val base = BigInt(high.value) - BigInt(low.value)
+      val base = Math.subtractExact(high.value, low.value)
       val modifier = (low.boundaryType, high.boundaryType) match
-        case (BoundaryType.Open, BoundaryType.Open)     => BigInt(-1)
-        case (BoundaryType.Closed, BoundaryType.Closed) => BigInt(1)
-        case _                                          => BigInt(0)
-      base + modifier
+        case (BoundaryType.Open, BoundaryType.Open)     => -1L
+        case (BoundaryType.Closed, BoundaryType.Closed) => 1L
+        case _                                          => 0L
+      Math.addExact(base, modifier)
 
   def intersects(that: Interval): Boolean = (this, that) match
     case (_: Empty, _) | (_, _: Empty) => false

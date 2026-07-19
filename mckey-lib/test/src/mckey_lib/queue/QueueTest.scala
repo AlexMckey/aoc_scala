@@ -206,26 +206,30 @@ object QueueTest extends TestSuite:
           case _       => Right(())
     }
 
-    test("PriorityQueue.dijkstraOpt detects Int cost overflow") {
+    test("PriorityQueue.dijkstraOpt skips overflowing Int branches") {
       given Priority[String, String, Int] =
         Priority.least[String, Int, String](identity)
 
-      assertThrows[ArithmeticException]:
-        PriorityQueue.dijkstraOpt[String, Unit, String, Int]("Start"):
-          case "Start"  => Left(Seq("Middle" -> Int.MaxValue))
-          case "Middle" => Left(Seq("Goal" -> 1))
-          case _        => Right(())
+      val result = PriorityQueue.dijkstraOpt[String, String, String, Int]("Start"):
+        case "Start"    => Left(Seq("Overflow" -> 10, "Goal" -> 20))
+        case "Overflow" => Left(Seq("Beyond" -> Int.MaxValue))
+        case "Goal"     => Right("done")
+        case _          => Left(Nil)
+
+      assert(result == Some("done" -> 20))
     }
 
-    test("PriorityQueue.dijkstraOpt detects Long cost overflow") {
+    test("PriorityQueue.dijkstraOpt skips overflowing Long branches") {
       given Priority[String, String, Long] =
         Priority.least[String, Long, String](identity)
 
-      assertThrows[ArithmeticException]:
-        PriorityQueue.dijkstraOpt[String, Unit, String, Long]("Start"):
-          case "Start"  => Left(Seq("Middle" -> Long.MaxValue))
-          case "Middle" => Left(Seq("Goal" -> 1L))
-          case _        => Right(())
+      val result = PriorityQueue.dijkstraOpt[String, String, String, Long]("Start"):
+        case "Start"    => Left(Seq("Overflow" -> 10L, "Goal" -> 20L))
+        case "Overflow" => Left(Seq("Beyond" -> Long.MaxValue))
+        case "Goal"     => Right("done")
+        case _          => Left(Nil)
+
+      assert(result == Some("done" -> 20L))
     }
 
     test("Queue.unfold accepts any Iterable of next nodes") {
@@ -285,6 +289,20 @@ object QueueTest extends TestSuite:
         Priority.least[String, Double, String](identity)
 
       assert(P.costNumeric.plus(1.5, 2.5) == 4.0)
+    }
+
+    test("PriorityQueue.dijkstraOpt supports exact custom numeric costs") {
+      given Priority[String, String, BigInt] =
+        Priority.least[String, BigInt, String](identity)
+
+      val result = PriorityQueue.dijkstraOpt[String, String, String, BigInt]("Start"):
+        case "Start" => Left(Seq("Slow" -> BigInt(10), "Fast" -> BigInt(1)))
+        case "Fast"  => Left(Seq("Goal" -> BigInt(2)))
+        case "Slow"  => Left(Seq("Goal" -> BigInt(1)))
+        case "Goal"  => Right("done")
+        case _        => Left(Nil)
+
+      assert(result == Some("done" -> BigInt(3)))
     }
 
     test("PriorityQueue.dijkstraOpt computes a shortest path without external cost state") {

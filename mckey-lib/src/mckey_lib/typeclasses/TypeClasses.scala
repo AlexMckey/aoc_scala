@@ -3,7 +3,7 @@ package mckey_lib.typeclasses
 import mckey_lib.{Pair, Triple}
 
 // ============================================================================
-// 1. БАЗОВЫЕ ТРЕЙТЫ КАТЕГОРИЙ
+// 1. Core typeclass traits
 // ============================================================================
 
 trait Semigroup[A]:
@@ -35,19 +35,19 @@ object Monoid:
     override def combine(a0: A, a1: A): A = f(a0, a1)
 
 // ============================================================================
-// 2. РЕАЛИЗАЦИЯ СТАНДАРТНЫХ МОНОИДОВ
+// 2. Standard monoid implementations
 // ============================================================================
 
-// Оставляем числовое СЛОЖЕНИЕ как дефолтный неявный моноид (устраняет Ambiguous implicit)
+// Addition is the default numeric monoid to avoid ambiguous givens.
 given IntAddMonoid: [A: Numeric as N] => Monoid[A] =
 Monoid(N.zero, N.plus)
 
-// Выносим УМНОЖЕНИЕ в отдельный объект, чтобы использовать его при необходимости явно
+// Multiplication is opt-in to avoid ambiguity with the default addition monoid.
 object Multiplication:
   given IntMultMonoid: [A: Numeric as N] => Monoid[A] =
     Monoid(N.one, N.times)
 
-/** ОПТИМИЗИРОВАНО: Слияние карт через быстрый updated без аллокации Option (updatedWith) */
+/** Merges map values with their semigroup. */
 given MapMonoid: [A, B: Semigroup as S] => Monoid[Map[A, B]]:
   def zero: Map[A, B] = Map.empty
 
@@ -120,23 +120,23 @@ extension [F[_], A](self: Triple[F[A]])
     summon[Traverse[Triple]].sequence(self)
 
 // ============================================================================
-// 3. СИНТАКСИЧЕСКИЕ РАСШИРЕНИЯ (DSL)
+// 3. Syntax extensions
 // ============================================================================
 
 extension [A: Semigroup as S](self: A)
-  // Модификатор infix защищает от варнингов Scala 3
+  // `infix` avoids Scala 3 infix-usage warnings.
   infix def |+|(a: A): A = S.combine(self, a)
 
-// Логические тернарные утилиты моноидов
+// Boolean-controlled monoid helpers
 extension (self: Boolean)
   def ??[A](a: => A)(using M: Monoid[A]): A = if self then a else M.zero
 
-// Расширения для коллекций
+// Collection extensions
 extension [A](self: Iterable[A])
-  /** Схлопывает всю коллекцию с помощью моноида (по умолчанию — сумма) */
+  /** Folds a collection with its monoid. */
   def suml(using M: Monoid[A]): A = self.foldLeft(M.zero)(M.combine)
 
-  /** Мапит элементы в моноидный тип и сразу их суммирует за один проход */
+  /** Maps elements to a monoid and folds them in one pass. */
   def foldMap[B](f: A => B)(using M: Monoid[B]): B =
     self.foldLeft(M.zero)((b, a) => M.combine(b, f(a)))
 

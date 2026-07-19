@@ -65,4 +65,4 @@ extension (lines: Iterable[Segment])
   def totalLength: Double = lines.iterator.map(_.length).sum
 
   def boundingBox: Box =
-    Pos.boundingBox(lines.iterator.flatMap(line => Iterator(line.start, line.end)).toList)
+    Pos.boundingBox(lines.iterator.flatMap(line => Iterator(line.start, line.end)))

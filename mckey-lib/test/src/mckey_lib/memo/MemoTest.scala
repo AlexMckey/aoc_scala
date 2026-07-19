@@ -83,6 +83,15 @@ object MemoTest extends TestSuite:
       assert(c.size == 200)
     }
 
+    test("Cache.empty keeps one value for concurrent access to the same key") {
+      val c = Cache.empty[String, Int]
+      val results = Await.result(Future.sequence((1 to 200).map(_ => Future(c.getOrElseUpdate("key")(42)))), 5.seconds)
+
+      assert(results.forall(_ == 42))
+      assert(c.get("key") == Some(42))
+      assert(c.size == 1)
+    }
+
     // ======================================================================
     // Cache.withStats (StatsCache)
     // ======================================================================

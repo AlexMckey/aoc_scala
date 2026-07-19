@@ -81,7 +81,7 @@ object Priority:
 object PriorityQueue:
   private final case class Entry[A, C](node: A, totalCost: C)
 
-  private def addCost[A, D, C](current: C, edge: C)(using priority: Priority[A, D, C]): C =
+  private def addCost[A, D, C](current: C, edge: C)(using priority: Priority[A, D, C]): Option[C] =
     val numeric = priority.costNumeric
     val ordering = priority.costOrdering
     require(
@@ -91,16 +91,17 @@ object PriorityQueue:
 
     (current, edge) match
       case (left: Int, right: Int) =>
-        Math.addExact(left, right).asInstanceOf[C]
+        val candidate = left.toLong + right
+        Option.when(candidate <= Int.MaxValue)(candidate.toInt.asInstanceOf[C])
       case (left: Long, right: Long) =>
-        Math.addExact(left, right).asInstanceOf[C]
+        Option.when(left <= Long.MaxValue - right)((left + right).asInstanceOf[C])
       case _ =>
-        numeric.plus(current, edge)
+        Some(numeric.plus(current, edge))
 
   /**
    * Dijkstra-style search returning both the produced value and its minimum total cost.
    *
-   * Edge costs must be non-negative. Cost overflow is detected for `Int` and `Long`.
+   * Edge costs must be non-negative. Paths with overflowing `Int` or `Long` costs are skipped.
    */
   def dijkstraOpt[A, B, D, C](start: A)
                              (using priority: Priority[A, D, C])
@@ -127,14 +128,14 @@ object PriorityQueue:
           case Right(value) => result = Some(value -> entry.totalCost)
           case Left(edges) =>
             for (nextNode, edgeCost) <- edges do
-              val candidate = addCost(entry.totalCost, edgeCost)
-              priority.dedup(nextNode) match
-                case Some(key) =>
-                  if bestCost.get(key).forall(priority.costOrdering.lt(candidate, _)) then
-                    bestCost(key) = candidate
+              addCost(entry.totalCost, edgeCost).foreach: candidate =>
+                priority.dedup(nextNode) match
+                  case Some(key) =>
+                    if bestCost.get(key).forall(priority.costOrdering.lt(candidate, _)) then
+                      bestCost(key) = candidate
+                      queue.enqueue(Entry(nextNode, candidate))
+                  case None =>
                     queue.enqueue(Entry(nextNode, candidate))
-                case None =>
-                  queue.enqueue(Entry(nextNode, candidate))
 
     result
 

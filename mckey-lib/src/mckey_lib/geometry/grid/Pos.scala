@@ -242,7 +242,7 @@ object Pos:
     (p: Pos) => dirs.map(d => p + d).filter(f(p, _))
 
   /** Computes the smallest Box containing all supplied positions. */
-  def boundingBox(xs: Iterable[Pos]): Box = Box.bounding(xs)
+  def boundingBox(xs: IterableOnce[Pos]): Box = Box.bounding(xs)
 
   /** Walks `count` steps from start in one direction, excluding the start position. */
   def walk(start: Pos, dir: Dir, count: Int): Iterator[Pos] =

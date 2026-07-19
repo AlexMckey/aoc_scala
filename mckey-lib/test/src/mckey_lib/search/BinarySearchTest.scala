@@ -21,7 +21,7 @@ object BinarySearchTest extends TestSuite:
       val thrown = try
         BinarySearch.binarySearch(0, 10)(identity)(_ >= 0)
         false
-      catch case _: java.lang.AssertionError => true
+      catch case _: IllegalArgumentException => true
 
       assert(thrown)
     }
@@ -30,7 +30,7 @@ object BinarySearchTest extends TestSuite:
       val thrown = try
         BinarySearch.binarySearch(0, 10)(identity)(_ > 10)
         false
-      catch case _: java.lang.AssertionError => true
+      catch case _: IllegalArgumentException => true
 
       assert(thrown)
     }

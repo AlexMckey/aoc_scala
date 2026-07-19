@@ -28,7 +28,7 @@ object Day05 extends Year2025Day[Input](5, "Cafeteria"):
     data.ids.count(ids.contains).toRight
 
   override def part2(data: Input): EResult =
-    freshIds(data).lengthBig.toRight
+    freshIds(data).length.toRight
 
   override val tests: List[TestCase] = List(
     TestCase(
@@ -49,7 +49,7 @@ object Day05 extends Year2025Day[Input](5, "Cafeteria"):
   )
 
   override val expected: ExpectedResult =
-    Some(613) -> Some(BigInt("336495597913098"))
+    Some(613) -> Some(336495597913098L)
 
 @main def run(): Unit = Day05.runStandalone
 

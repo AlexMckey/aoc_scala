@@ -13,8 +13,9 @@ object CycleOps:
    *
    * The predicate allows specifying that the cycle must start with an element
    * that meets specific criteria.
-   */
+  */
   def detectCycle[A](it: Iterator[A], numReps: Int = 4, p: A => Boolean = (_: A) => true): Option[(Int, Int)] =
+    require(numReps >= 0, s"Cycle repetition count must be non-negative, got $numReps")
     def hasReps(list: LazyList[A], index: Int)(start: (Int, LazyList[A])): Boolean =
       val (startIndex, startList) = start
       val size = (index - startIndex) * numReps
@@ -59,13 +60,11 @@ object CycleOps:
    * period. (i.e. if you didn't do some sort of mapping on detectCycle
    * that you won't apply here.)
    */
-  def cycledEquivalentValue(start: Long, cycle: Long, target: Long, f: Int => Int): Long =
-    def longF(in: Long): Long = f(in.toInt).toLong
-
-    val valueAtStart = longF(start)
-    val valueAtEquivalent = longF(cycledEquivalentIterations(start, cycle, target))
+  def cycledEquivalentValue(start: Long, cycle: Long, target: Long, f: Long => Long): Long =
+    val valueAtStart = f(start)
+    val valueAtEquivalent = f(cycledEquivalentIterations(start, cycle, target))
     val increaseAtEquivalent = valueAtEquivalent - valueAtStart
-    val valueAtEnd = longF(start + cycle)
+    val valueAtEnd = f(start + cycle)
     val numberOfPeriods = (target - start) / cycle
     val increasePerPeriod = valueAtEnd - valueAtStart
     valueAtStart + numberOfPeriods * increasePerPeriod + increaseAtEquivalent

@@ -1,5 +1,7 @@
 # Parser README
 
+Кратко: парсеры строк и блоков для AoC, с комбинаторами, выводом парсеров для case class и сообщениями об ошибках с путём.
+
 `mckey_lib.parser` is a small parser toolkit for puzzle inputs. It favors
 short solution code, explicit `Either` errors, and useful failure paths over a
 large parsing framework.

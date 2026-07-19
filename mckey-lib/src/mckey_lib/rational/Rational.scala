@@ -30,7 +30,7 @@ object Rational extends Fractional[Rational]:
 
   def apply(i: Long): Rational = new Rational(BigInt(i), BigInt(1))
 
-  // Главная фабрика с автоматическим сокращением через НОД (gcd) и нормализацией знака
+  // Main factory: reduces by GCD and normalizes the denominator sign.
   def apply(n: BigInt, d: BigInt): Rational =
     if d == 0 then throw new IllegalArgumentException("Denominator can't be 0")
     if n == 0 then new Rational(BigInt(0), BigInt(1))
@@ -39,11 +39,11 @@ object Rational extends Fractional[Rational]:
       val sign = n.signum * d.signum
       new Rational(BigInt(sign) * n.abs / g, d.abs / g)
 
-  // Numeric Трейт Реализация
+  // Numeric implementation.
 
   override def plus(x: Rational, y: Rational): Rational =
     val g = x.denominator.gcd(y.denominator)
-    val k = (x.denominator / g) * y.denominator // LCM для BigInt
+    val k = (x.denominator / g) * y.denominator // BigInt LCM
     val num = x.nominator * (k / x.denominator) + y.nominator * (k / y.denominator)
     Rational(num, k)
 
@@ -78,7 +78,7 @@ object Rational extends Fractional[Rational]:
   override def toFloat(x: Rational): Float = toDouble(x).toFloat
   override def abs(x: Rational): Rational = new Rational(x.nominator.abs, x.denominator)
 
-  // Ordering Трейт Реализация
+  // Ordering implementation.
 
   override def compare(x: Rational, y: Rational): Int =
     val g = x.denominator.gcd(y.denominator)
@@ -87,7 +87,7 @@ object Rational extends Fractional[Rational]:
     val yn = y.nominator * (k / y.denominator)
     xn.compare(yn)
 
-  // Fractional Трейт Реализация
+  // Fractional implementation.
 
   override def div(x: Rational, y: Rational): Rational =
     Rational(x.nominator * y.denominator, y.nominator * x.denominator)

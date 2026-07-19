@@ -2,6 +2,7 @@ package mckey_lib.collection
 
 import mckey_lib.number.given
 import scala.collection.AbstractIterator
+import scala.collection.mutable
 import scala.compiletime.uninitialized
 
 object IteratorOps:
@@ -22,13 +23,21 @@ object IteratorOps:
       mckey_lib.collection.sumMap(self)(f)
 
     def groupBy[K](key: A => K): Map[K, Iterator[A]] =
-      self.to(LazyList).groupBy(key).view.mapValues(_.iterator).toMap
+      groupMap(key)(identity)
 
     def groupMap[K, B](key: A => K)(f: A => B): Map[K, Iterator[B]] =
-      self.to(LazyList).groupMap(key)(f).view.mapValues(_.iterator).toMap
+      val groups = mutable.Map.empty[K, mutable.ArrayBuffer[B]]
+      self.foreach: a =>
+        groups.getOrElseUpdate(key(a), mutable.ArrayBuffer.empty) += f(a)
+      groups.view.mapValues(_.iterator).toMap
 
     def groupMapReduce[K, B](key: A => K)(f: A => B)(reduce: (B, B) => B): Map[K, B] =
-      self.to(LazyList).groupMapReduce(key)(f)(reduce)
+      val groups = mutable.Map.empty[K, B]
+      self.foreach: a =>
+        val k = key(a)
+        val b = f(a)
+        groups.updateWith(k)(_.map(reduce(_, b)).orElse(Some(b)))
+      groups.toMap
 
     def groupCount[K](key: A => K): Map[K, Int] = self.groupMapReduce(key)(_ => 1)(_ + _)
 

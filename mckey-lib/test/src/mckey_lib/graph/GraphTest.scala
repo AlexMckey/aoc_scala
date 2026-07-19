@@ -160,6 +160,20 @@ object GraphTest extends TestSuite:
       assert(g.shortestPaths(1, 5).isEmpty)
     }
 
+    test("shortestPaths stops after the shortest BFS layer") {
+      val goal = 1000
+      val layers = (1 to 18).map(i => List(i * 2, i * 2 + 1))
+      val edges =
+        List(Edge(0, goal)) ++
+          layers.head.map(Edge(0, _)) ++
+          layers.sliding(2).flatMap:
+            case Seq(previous, next) => for from <- previous; to <- next yield Edge(from, to)
+          ++ layers.last.map(Edge(_, goal))
+      val g = Graph.fromEdges(edges)
+
+      assert(g.shortestPaths(0, goal).toList == List(List(Edge(0, goal))))
+    }
+
     // ======================================================================
     // toposort
     // ======================================================================

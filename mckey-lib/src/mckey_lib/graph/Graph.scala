@@ -19,7 +19,11 @@ class Graph[V] (
   def bidirectional: Graph[V] =
     Graph.fromEdges(edges ++ edges.map(_.reverse))
 
-  /** ИСПРАВЛЕНО: Безопасный поиск всех путей без риска зацикливания через Set посещенных */
+  /** Enumerates every simple path from `start` to `goal`.
+    *
+    * This can take exponential time and produce exponentially many paths.
+    * Use [[shortestPaths]] when only shortest paths are needed.
+    */
   def paths(start: V, goal: V): Iterator[List[Edge[V]]] =
     def rec(curr: V, visited: Set[V], currentPath: List[Edge[V]]): Iterator[List[Edge[V]]] =
       if curr == goal then Iterator(currentPath.reverse)
@@ -30,17 +34,14 @@ class Graph[V] (
         }
     rec(start, Set(start), List.empty)
 
-  /** ИСПРАВЛЕНО: Кратчайшие пути вычисляются за ОДИН проход (без двойного вызова paths) */
+  /** Finds every shortest unweighted path with BFS.
+    *
+    * Search takes O(V + E); producing the returned paths additionally costs their total size.
+    */
   def shortestPaths(start: V, goal: V): Iterator[List[Edge[V]]] =
-    if start == goal then Iterator(List.empty)
-    else
-      val allPaths = paths(start, goal).toList
-      if (allPaths.isEmpty) Iterator.empty
-      else
-        val minSize = allPaths.map(_.size).min
-        allPaths.filter(_.size == minSize).iterator
+    ShortestPaths(start, goal, outgoingEdges.getOrElse(_, Set.empty), _.from, _.to)
 
-  /** ИСПРАВЛЕНО: Топологическая сортировка за линейное время O(V + E) без мутаций графа */
+  /** Topologically sorts the graph in O(V + E), or reports the first detected cycle. */
   def toposort: Either[String, List[V]] =
     val visited  = scala.collection.mutable.Set.empty[V]
     val visiting = scala.collection.mutable.Set.empty[V]

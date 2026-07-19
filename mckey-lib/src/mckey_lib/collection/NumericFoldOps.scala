@@ -1,6 +1,7 @@
 package mckey_lib.collection
 
 import mckey_lib.number.*
+import mckey_lib.ops.LongOps.gcd
 
 import scala.collection.IterableOnce
 import scala.collection.parallel.ParIterable
@@ -40,10 +41,18 @@ extension [A](self: IterableOnce[A])
 
   /** Computes the least common multiple for Long values. */
   def lcm(using L: A <:< Long): Long =
-    val result = self.iterator
-      .foldLeft(BigInt(1)): (a, rawB) =>
-        val b = BigInt(L(rawB)).abs
-        if a == 0 || b == 0 then BigInt(0)
-        else (a / a.gcd(b)) * b
-    if result.isValidLong then result.longValue
-    else throw new ArithmeticException(s"LCM exceeds Long range: $result")
+    val iterator = self.iterator
+    var result = 1L
+    var overflowed = false
+    var zeroFound = false
+    while iterator.hasNext && !zeroFound do
+      val value = L(iterator.next())
+      if value == 0 then zeroFound = true
+      else if !overflowed then
+        if value == Long.MinValue then overflowed = true
+        else
+          try result = Math.multiplyExact(result / result.gcd(value.abs), value.abs)
+          catch case _: ArithmeticException => overflowed = true
+    if zeroFound then 0L
+    else if overflowed then throw new ArithmeticException("LCM exceeds Long range")
+    else result

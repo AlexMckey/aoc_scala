@@ -57,10 +57,9 @@ object IntervalsTest extends TestSuite:
       assert(Interval.empty.length == 0L)
     }
 
-    test("Interval.lengthBig — считает длину без переполнения Long") {
+    test("Interval.length — отклоняет длину вне диапазона Long") {
       val huge = Interval.closed(Long.MinValue, Long.MaxValue)
 
-      assert(huge.lengthBig == BigInt(Long.MaxValue) - BigInt(Long.MinValue) + 1)
       assertThrows[ArithmeticException] {
         huge.length
       }
@@ -207,12 +206,19 @@ object IntervalsTest extends TestSuite:
       assert(set.length == 9L)
     }
 
-    test("IntervalSet.lengthBig — суммирует длину без переполнения Long") {
+    test("IntervalSet.length — отклоняет сумму вне диапазона Long") {
       val set = IntervalSet.single(Interval.closed(Long.MinValue, Long.MaxValue))
 
-      assert(set.lengthBig == BigInt(Long.MaxValue) - BigInt(Long.MinValue) + 1)
       assertThrows[ArithmeticException] {
         set.length
+      }
+
+      val overflowingSum = IntervalSet(
+        Interval.closed(-Long.MaxValue, -1L),
+        Interval.closed(1L, 1L)
+      )
+      assertThrows[ArithmeticException] {
+        overflowingSum.length
       }
     }
 

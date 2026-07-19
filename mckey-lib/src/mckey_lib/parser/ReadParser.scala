@@ -13,10 +13,9 @@ private val BlockSepRegex = "(?:\\r?\\n){2}"
 private val NumRegex = """-?\d+"""
 
 // ============================================================================
-// 1. СТРУКТУРА ОШИБОК И БАЗОВЫЙ ТИП ПАРСЕРА
+// 1. Parser errors and core parser type
 // ============================================================================
 
-/** Контекст ошибки. Автоматически накапливает путь (path) при рекурсивном спуске. */
 /** Parser failure with a short message and an optional nested path.
   *
   * Paths are built while composed parsers descend through lines, blocks, regex
@@ -77,8 +76,8 @@ object ParserBuildable:
     )
 
 // ============================================================================
-// PRIVATE: runtime-обход токенов с набором парсеров.
-// Заменяет parseFields. Заодно исправляет "лишние токены игнорируются молча".
+// Internal runtime traversal of tokens with their parsers.
+// Rejects extra tokens instead of silently ignoring them.
 // ============================================================================
 
 private def applyParsers(
@@ -130,7 +129,7 @@ trait Parser[+A]:
   /** Parses one input fragment into `A`. */
   def parse(s: String): Parsed[A]
 
-  /** Применяет функцию к результату парсинга (для трансформации данных на лету). */
+  /** Transforms a successful parse result. */
   def map[B](f: A => B): Parser[B] = s => self.parse(s).map(f)
 
   /** Chains parsing with a transformation that may fail. */
@@ -139,7 +138,7 @@ trait Parser[+A]:
   /** Trims the input fragment before passing it to this parser. */
   def trimmed: Parser[A] = s => self.parse(s.trim)
 
-  /** Пытается применить текущий парсер, при неудаче — переключается на альтернативный. */
+  /** Uses the alternative parser when this parser fails. */
   infix def or[B >: A](other: Parser[B]): Parser[B] = s =>
     self.parse(s) match
       case Right(value) => Right(value)
@@ -165,7 +164,7 @@ object Parser:
     sequence(values.iterator.map(f))
 
   // ============================================================================
-  // 2. БАЗОВЫЕ ПРИМИТИВЫ
+  // 2. Basic primitives
   // ============================================================================
   given Parser[Int] = s =>
     val value = s.trim
@@ -191,7 +190,6 @@ object Parser:
       case "false" | "0" => Right(false)
       case other   => Left(ParserError(s"'$other' is not Boolean"))
 
-  /** Строгий парсер Char: принимает ровно один символ после trim. */
   /** Strict character parser that accepts exactly one character after trim. */
   given Parser[Char] = s =>
     val trimmed = s.trim
@@ -210,7 +208,7 @@ object Parser:
     else Right(trimmed.head)
 
   // ============================================================================
-  // 3. КОМБИНАТОРЫ СТРУКТУРЫ ФАЙЛА (Построчно и по блокам)
+  // 3. File-structure combinators: lines and blocks
   // ============================================================================
 
   /** Parses every physical line without trimming it. Empty lines are significant. */
@@ -246,11 +244,9 @@ object Parser:
     applyFragmentsAs[T](indexed.toList, idx => s"Block[$idx]")
 
   // ============================================================================
-  // 4. ГЛАВНЫЕ МЕТОДЫ РАЗБОРА СТРОК И ДЕРИВАЦИИ
+  // 4. String parsing and derivation helpers
   // ============================================================================
 
-  /** Разделяет строку по регулярному выражению в список элементов.
-    * По умолчанию фильтрует пустые токены (двойные пробелы и т.д.). */
   /** Splits a fragment by a regex and parses each token with `p`.
     *
     * By default empty tokens are discarded. Set `keepEmpty = true` when empty
@@ -261,13 +257,10 @@ object Parser:
     val filtered = if keepEmpty then parts else parts.filterNot(_.isEmpty)
     traverseIndexed(filtered.zipWithIndex.toList, idx => s"Split[$idx]")
 
-  /** Вытаскивает абсолютно ВСЕ совпадения регулярного выражения в список элементов. */
   /** Finds every regex match in the input and parses each matched string. */
   def matchedSeq[A](regex: Regex)(using p: Parser[A]): Parser[List[A]] = s =>
     traverseIndexed(regex.findAllMatchIn(s).map(_.matched).zipWithIndex.toList, idx => s"Match[$idx]")
 
-  /** Преобразовывает коллекцию в case class (типы T полей класса должны поддерживать Parse[T]).
-    * Пустые поля сохраняются как значимые токены. */
   /** Splits a string and builds a case class, tuple, or named tuple.
     *
     * Field parsers are summoned from the target field types. Empty fields are
@@ -278,8 +271,6 @@ object Parser:
     val tokens = s.split(delim, -1).toList
     applyParsers(tokens, b.parsers, b.labels).map(b.build)
 
-  /** Преобразовывает строку в case class (типы T полей класса должны поддерживать Parse[T])
-   * Поля для преобразования выделяются регулярным выражением */
   /** Matches a regex and builds a case class, tuple, or named tuple from groups.
     *
     * The regex must match the whole input via `Regex.unapplySeq`; each
@@ -292,18 +283,16 @@ object Parser:
       .map(b.build)
 
   // ============================================================================
-  // 5. ВСТРОЕННЫЕ ЧИСЛОВЫЕ ПЫЛЕСОСЫ ДЛЯ АОС
+  // 5. Number extractors for AoC input
   // ============================================================================
-  /** Находит любые целые числа Int (включая отрицательные) в грязном тексте. */
   /** Extracts every signed integer from noisy text. */
   def ints: Parser[List[Int]] = matchedSeq[Int](NumRegex.r)
 
-  /** Находит любые целые числа Long (включая отрицательные) в грязном тексте. */
   /** Extracts every signed long integer from noisy text. */
   def longs: Parser[List[Long]] = matchedSeq[Long](NumRegex.r)
 
   // ============================================================================
-  // ОБХОД КОЛЛЕКЦИЙ ДЛЯ ПРЕОБРАЗОВАНИЯ C[PARSED[T]] => PARSED[C[T]]
+  // Traversal for converting C[Parsed[T]] into Parsed[C[T]]
   // ============================================================================
   private def traverseIndexed[A](items: List[(String, Int)], context: Int => String)(using p: Parser[A]): Parsed[List[A]] =
     @tailrec

@@ -55,6 +55,7 @@ object StringOpsTest extends TestSuite:
       assert(hex2bin('f') == "1111")
       assert(hex2bin("0f") == "00001111")
       assert(bin2dec("1010") == 10L)
+      assertThrows[NumberFormatException](bin2dec("1".repeat(64)))
     }
   }
 end StringOpsTest

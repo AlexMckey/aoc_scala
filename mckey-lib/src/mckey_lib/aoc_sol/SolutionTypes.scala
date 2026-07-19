@@ -3,7 +3,7 @@ package mckey_lib.aoc_sol
 type Year = Int
 type Day = Int
 
-type Result = Int | Long | BigInt | String
+type Result = Int | Long | String
 
 case class SolId(year: Year, day: Day, title: String = "", altId: String = "")
 

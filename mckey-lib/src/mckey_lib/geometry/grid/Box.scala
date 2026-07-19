@@ -37,10 +37,10 @@ sealed trait Box derives CanEqual:
   /** Union of two regions into one common enclosing Box. */
   def union(b: Box): Box
 
-  /** Expands current Box to guarantee it includes the new point. */
+  /** Returns the common region, or [[Box.Empty]] when the boxes do not overlap. */
   def intersect(b: Box): Box
 
-  /** Expands current Box to guarantee it includes the new point. */
+  /** Expands this box as needed to include a point. */
   def expandToInclude(p: Pos): Box
 
   /** Convert Box to Option: Empty => None, NonEmpty => Some */
@@ -153,7 +153,7 @@ object Box:
   /** OPTIMIZED: Computes Bounding Box for any collection of points in ONE pass
    * without heap garbage allocation. Ideal for heavy AoC tasks.
    */
-  def bounding(positions: Iterable[Pos]): Box =
+  def bounding(positions: IterableOnce[Pos]): Box =
     val it = positions.iterator
     if !it.hasNext then Empty
     else
@@ -168,5 +168,5 @@ object Box:
         if p.y < minY then minY = p.y else if p.y > maxY then maxY = p.y
       NonEmpty(Pos(minX, minY), Pos(maxX, maxY))
 
-  def boundingOption(positions: Iterable[Pos]): Option[NonEmpty] =
+  def boundingOption(positions: IterableOnce[Pos]): Option[NonEmpty] =
     bounding(positions).toOption

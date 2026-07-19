@@ -5,7 +5,7 @@ import scala.collection.concurrent.TrieMap
 import java.util.concurrent.atomic.AtomicLong
 
 // ============================================================================
-// 1. СТРУКТУРА ДАННЫХ И КЭШ-КОНТЕКСТЫ
+// 1. Cache data structures and contexts
 // ============================================================================
 
 case class CacheStats(size: Int, hits: Long, misses: Long):
@@ -13,7 +13,7 @@ case class CacheStats(size: Int, hits: Long, misses: Long):
   override def toString: String =
     s"CacheStats(size=$size, hits=$hits, misses=$misses, hitRate=${String.format("%.2f", hitRate * 100)}%)"
 
-/** Базовый интерфейс кэша для мемоизации */
+/** Base cache interface for memoization. */
 trait Cache[K, V]:
   def get(key: K): Option[V]
   def put(key: K, value: V): Unit
@@ -28,13 +28,13 @@ trait Cache[K, V]:
   def clear(): Unit
   def stats: CacheStats
 
-// Точки входа фабрик
+// Factory entry points
 object Cache:
   def empty[K, V]: Cache[K, V] = new StandardCache[K, V]
   def withStats[K, V]: Cache[K, V] = new StatsCache[K, V]
   def lru[K, V](maxSize: Int): Cache[K, V] = new LRUCache[K, V](maxSize)
 
-// Реализация 1: Стандартный быстрый кэш
+// Implementation 1: standard concurrent cache
 private class StandardCache[K, V] extends Cache[K, V]:
   private val map = TrieMap.empty[K, V]
   override def get(key: K): Option[V] = map.get(key)
@@ -44,7 +44,7 @@ private class StandardCache[K, V] extends Cache[K, V]:
   override def clear(): Unit = map.clear()
   override def stats: CacheStats = CacheStats(map.size, 0, 0)
 
-// Реализация 2: Кэш со стабильным подсчетом попаданий и промахов
+// Implementation 2: cache with hit and miss counters
 private class StatsCache[K, V] extends Cache[K, V]:
   private val map = TrieMap.empty[K, V]
   private val hits = AtomicLong(0L)
@@ -71,7 +71,7 @@ private class StatsCache[K, V] extends Cache[K, V]:
     misses.set(0L)
   override def stats: CacheStats = CacheStats(map.size, hits.get(), misses.get())
 
-// Реализация 3: Высокоэффективный LRU кэш фиксированного размера
+// Implementation 3: fixed-size LRU cache
 private class LRUCache[K, V](maxSize: Int) extends Cache[K, V]:
   private val map = mutable.LinkedHashMap.empty[K, V]
   override def get(key: K): Option[V] = synchronized:
@@ -107,22 +107,20 @@ private class LRUCache[K, V](maxSize: Int) extends Cache[K, V]:
     map.put(key, value)
 
 // ============================================================================
-// 2. ДВИЖОК МЕМОИЗАЦИИ (MEMO DSL)
+// 2. Memoization engine
 // ============================================================================
 
 object Memo:
 
-  /** Базовый оператор мемоизации: извлекает или вычисляет значение внутри контекста */
+  /** Retrieves or computes a value in the current cache context. */
   def apply[K, V](key: K)(value: => V)(using c: Cache[K, V]): V =
     c.getOrElseUpdate(key)(value)
 
-  /** Создает мемоизированную версию обычной функции */
+  /** Creates a memoized version of a regular function. */
   def function[K, V](f: K => V)(using c: Cache[K, V]): K => V =
     key => apply(key)(f(key))
 
-  /** Создает мемоизированную версию РЕКУРСИВНОЙ функции (Идеально для AoC) 
-   * Избавлено от lazy val ради максимального быстродействия.
-   */
+  /** Creates a memoized recursive function. */
   def recursive[K, V](f: (K, K => V) => V)(using c: Cache[K, V]): K => V =
     var memoized: K => V = null
     memoized = key => apply(key)(f(key, memoized))

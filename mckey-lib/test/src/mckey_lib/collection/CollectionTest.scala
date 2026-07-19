@@ -87,6 +87,7 @@ object CollectionTest extends TestSuite:
       assert(List(1L, 10L, 100L).lcm == 100L)
       assert(List(0L, 5L).lcm == 0L)
       assert(List(0L, 0L).lcm == 0L)
+      assert(List(Long.MinValue, 0L).lcm == 0L)
       assert(List(-4L, 6L).lcm == 12L)
       assertThrows[ArithmeticException](List(Long.MinValue, 1L).lcm)
       assertThrows[ArithmeticException](List(Long.MaxValue, Long.MaxValue - 1).lcm)

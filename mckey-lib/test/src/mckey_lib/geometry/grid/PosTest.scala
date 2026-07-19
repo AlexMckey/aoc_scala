@@ -247,6 +247,24 @@ object PosTest extends TestSuite:
       assert(box.bl == Pos(-2, -1))
       assert(box.ur == Pos(3, 4))
       assert(Pos.boundingBox(Nil) == Box.Empty)
+      assert(Pos.boundingBox(Iterator(Pos(3, -1), Pos(-2, 4), Pos(1, 2))) == box)
+    }
+
+    test("Box combines, intersects, expands, and enumerates inclusive bounds") {
+      val box = Box(Pos(-2, -1), Pos(3, 4))
+      val overlap = Box(Pos(1, 2), Pos(6, 8))
+
+      assert(box.intersect(overlap) == Box(Pos(1, 2), Pos(3, 4)))
+      assert(box.intersect(Box(Pos(4, 0), Pos(5, 1))) == Box.Empty)
+      assert(box.intersect(Box.Empty) == Box.Empty)
+      assert(box.union(overlap) == Box(Pos(-2, -1), Pos(6, 8)))
+      assert(Box.Empty.union(box) == box)
+      assert(box.expandToInclude(Pos(6, -3)) == Box(Pos(-2, -3), Pos(6, 4)))
+
+      val unit = Box(Pos(1, 2), Pos(2, 3)).toOption.get
+      assert(unit.dimensions == (2, 2))
+      assert(unit.area == 4L)
+      assert(unit.iterator.toSet == Set(Pos(1, 2), Pos(2, 2), Pos(1, 3), Pos(2, 3)))
     }
 
     test("Pos.latticeLine uses the greatest-common-divisor step") {

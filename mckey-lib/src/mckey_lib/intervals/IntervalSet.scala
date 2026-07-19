@@ -6,11 +6,7 @@ case class IntervalSet private (private val intervals: List[Interval]) derives C
   def isEmpty: Boolean = intervals.isEmpty
   def nonEmpty: Boolean = intervals.nonEmpty
   def size: Int = intervals.length
-  def length: Long =
-    val exact = lengthBig
-    if exact.isValidLong then exact.toLong
-    else throw new ArithmeticException(s"IntervalSet length exceeds Long range: $this")
-  def lengthBig: BigInt = intervals.map(_.lengthBig).sum
+  def length: Long = intervals.foldLeft(0L)((total, interval) => Math.addExact(total, interval.length))
   def contains(point: Long): Boolean = intervals.exists(_.contains(point))
 
   def add(interval: Interval): IntervalSet =

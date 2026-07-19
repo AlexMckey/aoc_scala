@@ -87,6 +87,11 @@ object RationalTest extends TestSuite:
       assert(Rational.toFloat(value) == (7.0 / 3.0).toFloat)
     }
 
+    test("integral conversions use BigInt narrowing outside primitive ranges") {
+      assert(Rational.toLong(Rational(BigInt(Long.MaxValue) + 1, BigInt(1))) == Long.MinValue)
+      assert(Rational.toInt(Rational(BigInt(Int.MaxValue) + 1, BigInt(1))) == Int.MinValue)
+    }
+
     test("abs and negate keep values normalized") {
       val value = -2 \ 3
 

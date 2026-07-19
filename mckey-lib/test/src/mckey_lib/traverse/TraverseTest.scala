@@ -118,15 +118,16 @@ object TraverseTest extends TestSuite:
         Dijkstra("Start", invalid).search("Goal")
     }
 
-    test("Dijkstra detects cost overflow") {
+    test("Dijkstra skips unrepresentable cost branches") {
       val overflowing: String => Iterable[(String, Int)] = {
-        case "Start" => List("A" -> Int.MaxValue)
-        case "A"     => List("Goal" -> 1)
+        case "Start" => List("Overflow" -> 10, "Goal" -> 20)
+        case "Overflow" => List("Beyond" -> Int.MaxValue)
         case _       => Nil
       }
 
-      assertThrows[ArithmeticException]:
-        Dijkstra("Start", overflowing).search("Goal")
+      val dijkstra = Dijkstra("Start", overflowing)
+      assert(dijkstra.search("Goal") == Some("Goal" -> 20))
+      assert(!dijkstra.traverse.contains("Beyond"))
     }
 
     test("AStar uses its configured target") {
@@ -166,6 +167,43 @@ object TraverseTest extends TestSuite:
 
       assert(aStar.search.contains("Goal" -> 5))
       assert(aStar.search.contains("Goal" -> 5))
+    }
+
+    test("AStar skips unrepresentable costs and keeps a Long priority") {
+      val overflowing: String => Iterable[(String, Int)] = {
+        case "Start" => List("Overflow" -> 10, "DeadEnd" -> 1, "Goal" -> 20)
+        case "Overflow" => List("Beyond" -> Int.MaxValue)
+        case _          => Nil
+      }
+      val heuristic: (String, String) => Int =
+        case ("DeadEnd", _) => Int.MaxValue
+        case _              => 0
+
+      val aStar = AStar("Start", "Goal", overflowing, heuristic)
+      assert(aStar.search == Some("Goal" -> 20))
+      assert(!aStar.traverse.contains("Beyond"))
+    }
+
+    test("AStar validates the heuristic at its target") {
+      val graph: String => Iterable[(String, Int)] = {
+        case "Start" => List("Goal" -> 1)
+        case _       => Nil
+      }
+
+      assertThrows[IllegalArgumentException]:
+        AStar("Start", "Goal", graph, (_, _) => 1).search
+    }
+
+    test("AStar reopens a node for an admissible but inconsistent heuristic") {
+      val graph = Map(
+        "Start" -> List("A" -> 2, "B" -> 1),
+        "B" -> List("A" -> 0),
+        "A" -> List("Goal" -> 2),
+        "Goal" -> Nil
+      )
+      val heuristic = Map("Start" -> 3, "A" -> 0, "B" -> 2, "Goal" -> 0)
+
+      assert(AStar("Start", "Goal", graph.getOrElse(_, Nil), (node, _) => heuristic(node)).search == Some("Goal" -> 3))
     }
 
     test("TSort puts dependencies before dependents") {
