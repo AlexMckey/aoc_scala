@@ -35,8 +35,8 @@ lookup, import them explicitly:
 import mckey_lib.grids.given
 ```
 
-- `mckey_lib.aoc` exports Advent of Code solution types, `Parser`,
-  `Parser.given`, parser errors, and `toRight`.
+- `mckey_lib.aoc` exports Advent of Code solution types, `Parse`,
+  `Parse.given`, and `toRight`.
 - `mckey_lib.grids` exports grid geometry (`Pos`, `Dir`, `Box`, segments),
   dense/sparse grids (`Grid`, `CharGrid`, `MapGrid`), grid givens, and `Walker`.
 - `mckey_lib.algo` exports graph/search/traversal helpers (`Graph`, `BFS`,

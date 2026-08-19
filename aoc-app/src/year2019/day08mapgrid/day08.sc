@@ -1,6 +1,5 @@
 import mckey_lib.grids.*
 import mckey_lib.syntax.*
-import mckey_lib.aoc.Parser
 
 import scala.annotation.tailrec
 

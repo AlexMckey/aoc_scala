@@ -7,8 +7,6 @@ import year2024.Year2024Day
 
 type Input = List[Long]
 
-given Parser[Input] = Parser.longs
-
 object EvenDigitLong:
   def unapply(stone: Long): Option[(Long, Long)] =
     val digits = stone.toString

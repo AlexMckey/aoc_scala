@@ -1,6 +1,6 @@
 package mckey_lib.geometry.grid
 
-import mckey_lib.parser.Parser
+import mckey_lib.parser.Parse
 import utest.*
 
 object Pos3DTest extends TestSuite:
@@ -28,8 +28,8 @@ object Pos3DTest extends TestSuite:
       assert((left dot right) == 32L)
       assert((left cross right) == Pos3D(-3, 6, -3))
 
-    test("Pos3D parser is total"):
-      val parser = summon[Parser[Pos3D]]
+    test("Parse[Pos3D] accepts supported formats"):
+      val parser = summon[Parse[Pos3D]]
 
       assert(Pos3D.unapply("(1, -2, 3)") == Some(Pos3D(1, -2, 3)))
       assert(Pos3D.unapply("1;2;3") == Some(Pos3D(1, 2, 3)))

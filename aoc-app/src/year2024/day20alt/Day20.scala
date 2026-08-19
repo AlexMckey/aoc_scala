@@ -7,7 +7,7 @@ import mckey_lib.syntax.*
 import mckey_lib.grids.given
 import year2024.Year2024Day
 
-final case class RaceTrack(grid: CharGrid):
+final case class RaceTrack(grid: CharGrid) derives Parse:
   private val start = grid.posOf('S').get
   private val end = grid.posOf('E').get
   private val neighbors = grid.near(Dirs.Axis)((g, _, next) => g(next) != '#')
@@ -32,8 +32,6 @@ final case class RaceTrack(grid: CharGrid):
     .sum
 
 type Input = RaceTrack
-
-given Parser[Input] = summon[Parser[CharGrid]].map(RaceTrack.apply)
 
 object Day20 extends Year2024Day[Input](20, "Race Condition", "dual-bfs"):
   private val sample =

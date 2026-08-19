@@ -2,23 +2,11 @@ import mckey_lib.aoc.*
 import mckey_lib.grids.*
 import mckey_lib.syntax.*
 
-type Shape = CharGrid
-case class Region(size: Pos, shapeCounts: List[Int])
-case class Input(shapes: List[Shape], regions: List[Region])
-
-given sizeP: Parser[Pos] = Parser.splitAs("x")
-given countShapesP: Parser[List[Int]] = Parser.ints
-given shapeP: Parser[Shape] = Parser.lines[String].map(lines => CharGrid.fromLines(lines.tail))
-given regionP: Parser[Region] = Parser.splitAs(": ")
-given inputP: Parser[Input] = Parser.blocks[String].flatMap: blocks =>
-  for
-    shapes  <- Parser.traverse(blocks.init)(shapeP.parse)
-    regions <- Parser.lines[Region].parse(blocks.last)
-  yield Input(shapes, regions)
+import year2025.day12.{Day12, Input, Region, Shape}
 
 val s = "0:\n###\n##.\n##.\n\n1:\n###\n##.\n.##\n\n2:\n.##\n###\n##.\n\n3:\n##.\n###\n##.\n\n4:\n###\n#..\n###\n\n5:\n###\n.#.\n###\n\n4x4: 0 0 0 0 2 0\n12x5: 1 0 1 0 2 2\n12x5: 1 0 1 0 3 2"
 
-val Right(is) = inputP.parse(s)
+val is = Day12.parse(s).toOption.get
 
 val r1 = is.regions(0)
 val b1 = Box(Pos(1,1), r1.size)

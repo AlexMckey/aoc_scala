@@ -6,9 +6,6 @@ import mckey_lib.syntax.*
 
 type Input = List[(Int, Int)]
 
-given locationPairParser: Parser[(Int, Int)] = Parser.splitAs[(Int, Int)]("""\s+""")
-given parser: Parser[Input] = Parser.lines
-
 object Day01 extends Year2024Day[Input](1, "Historian Hysteria"):
 
   private def columns(data: Input): (List[Int], List[Int]) =

@@ -2,6 +2,7 @@ package mckey_lib.grid
 
 import mckey_lib.geometry.grid.{Box, Dir, Pos}
 import mckey_lib.Neighbors
+import mckey_lib.parser.Parse
 
 /** A sparse grid backed by Map[Pos, A].
   *
@@ -293,6 +294,10 @@ final class MapGrid[A] private (
   override def hashCode(): Int = cells.hashCode()
 
 object MapGrid:
+  /** Sparse char grid; `.` is background and is dropped. */
+  given parseCharMapGrid: Parse[MapGrid[Char]] =
+    summon[Parse[Grid[Char]]].map(g => fromGrid(g, _ == '.'))
+
   def empty[A]: MapGrid[A] = new MapGrid(Map.empty, Box.Empty)
 
   def fromMap[A](cells: Map[Pos, A]): MapGrid[A] =

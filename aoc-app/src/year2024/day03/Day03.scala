@@ -4,24 +4,18 @@ import year2024.Year2024Day
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 
-enum Instruction:
+enum Instruction derives Parse:
+  @fmt("mul({x},{y})")
   case Mul(x: Int, y: Int)
-  case Enable
+  @fmt("don't()")
   case Disable
-
-object Instruction:
-  def parse(s: String): Instruction =
-    s match
-      case s"mul($x,$y)" => Mul(x.toInt, y.toInt)
-      case "do()" => Enable
-      case "don't()" => Disable
+  @fmt("do()")
+  case Enable
 
 type Input = List[Instruction]
 
-private val instructionRegex = """mul\(\d{1,3},\d{1,3}\)|do\(\)|don't\(\)""".r
-
-given parser: Parser[Input] =
-  Parser.matchedSeq[String](instructionRegex).map(_.map(Instruction.parse))
+given Parse[Input] =
+  Parse.extract[Instruction]("""mul\(\d{1,3},\d{1,3}\)|do\(\)|don't\(\)""".r)
 
 object Day03 extends Year2024Day[Input](3, "Mull It Over"):
 

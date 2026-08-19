@@ -1,7 +1,7 @@
 package mckey_lib.geometry.grid_import_test
 
 import mckey_lib.geometry.grid.{Dir, Pos}
-import mckey_lib.parser.Parser
+import mckey_lib.parser.Parse
 import utest.*
 
 object GridImportTest extends TestSuite:
@@ -12,8 +12,8 @@ object GridImportTest extends TestSuite:
       assert(Pos(1, 2) - Dir.S == Pos(1, 1))
     }
 
-    test("Dir parser is available from the Dir companion") {
-      val parser = summon[Parser[Dir]]
+    test("Parse[Dir] is available from the Dir companion") {
+      val parser = summon[Parse[Dir]]
 
       assert(parser.parse("R") == Right(Dir.E))
       assert(parser.parse("^") == Right(Dir.N))

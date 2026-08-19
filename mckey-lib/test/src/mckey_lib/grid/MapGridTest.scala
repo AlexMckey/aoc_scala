@@ -118,6 +118,17 @@ object MapGridTest extends TestSuite:
       assert(MapGrid.fromString(input) == parsed)
     }
 
+    test("Parse[MapGrid[Char]] drops background dots") {
+      import mckey_lib.parser.Parse
+      val parsed = summon[Parse[MapGrid[Char]]].parse("#.\n.#")
+      assert(parsed.isRight)
+      val grid = parsed.toOption.get
+      assert(grid.size == 2)
+      assert(grid(Pos(0, 0)) == '#')
+      assert(grid(Pos(1, 1)) == '#')
+      assert(!grid.contains(Pos(1, 0)))
+    }
+
     test("mkString is safe for sparse grids with holes") {
       val sparse = MapGrid.fromMap(Map(Pos(0, 0) -> 1, Pos(2, 0) -> 2))
 

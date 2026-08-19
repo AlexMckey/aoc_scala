@@ -12,7 +12,7 @@ val sample =
     |2,3
     |7,3""".stripMargin
 
-val corners = Parser.nonEmptyLines[Pos].parse(sample).toOption.get
+val corners = Parse.unsafe[List[Pos]](sample)
 
 case class Rect(a: Pos, b: Pos):
   private val min = a min b

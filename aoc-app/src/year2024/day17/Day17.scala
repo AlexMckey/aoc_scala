@@ -3,15 +3,16 @@ package year2024.day17
 import mckey_lib.aoc.*
 import year2024.Year2024Day
 
-final case class Registers(a: Long, b: Long, c: Long)
-final case class Computer(registers: Registers, program: Vector[Int])
+@fmt("Register A: {a}\nRegister B: {b}\nRegister C: {c}")
+final case class Registers(a: Long, b: Long, c: Long) derives Parse
+
+@fmt("{registers}\n\nProgram: {program:,}")
+final case class Computer(registers: Registers, program: Vector[Int]) derives Parse
 
 type Input = Computer
 
-given Parser[Input] = Parser.longs.map: values =>
-  Computer(Registers(values(0), values(1), values(2)), values.drop(3).map(_.toInt).toVector)
-
 object Day17 extends Year2024Day[Input](17, "Chronospatial Computer"):
+
   private def execute(computer: Input)(onOutput: Int => Boolean): Boolean =
     var a = computer.registers.a
     var b = computer.registers.b

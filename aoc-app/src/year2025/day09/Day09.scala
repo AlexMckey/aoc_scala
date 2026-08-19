@@ -7,8 +7,6 @@ import year2025.Year2025Day
 
 type Input = List[Pos]
 
-given Parser[Input] = Parser.nonEmptyLines[Pos]
-
 object Day09 extends Year2025Day[Input](9, "Movie Theater"):
 
   private case class Rect(a: Pos, b: Pos):

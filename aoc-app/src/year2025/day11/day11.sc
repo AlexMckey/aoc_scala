@@ -1,12 +1,12 @@
 import mckey_lib.memo.{Cache, Memo}
 import mckey_lib.aoc.*
+import year2025.day11.Link
 
 type Device = String
 type Input = Map[Device, List[Device]]
 
-given Parser[List[Device]] = Parser.splitSeq(" +")
-given Parser[(Device, List[Device])] = Parser.splitAs(": ")
-given inputParser: Parser[Input] = Parser.lines[(Device, List[Device])].map(_.toMap)
+def parseDevices(raw: String): Input =
+  Parse.unsafe[List[Link]](raw).map(l => l.src.value -> l.dst.map(_.value)).toMap
 
 def countPaths(devices: Input, from: Device, via: Set[Device], to: Device = "out"): Long =
   given Cache[Device, Map[Set[Device], Long]] = Cache.empty
@@ -49,8 +49,8 @@ val part2Sample =
     |ggg: out
     |hhh: out""".stripMargin
 
-val part1Devices = inputParser.parse(part1Sample).toOption.get
-val part2Devices = inputParser.parse(part2Sample).toOption.get
+val part1Devices = parseDevices(part1Sample)
+val part2Devices = parseDevices(part2Sample)
 
 assert(countPaths(part1Devices, "you", Set.empty) == 5L)
 assert(countPaths(part2Devices, "svr", Set("fft", "dac")) == 2L)

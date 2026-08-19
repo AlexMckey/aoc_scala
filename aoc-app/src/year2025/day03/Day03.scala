@@ -7,9 +7,7 @@ import mckey_lib.syntax.*
 import scala.annotation.tailrec
 
 type Bank = List[Int]
-type DataType = List[Bank]
-given Parser[List[Int]] = _.map(_.asDigit).toList.toRight
-given given_read: Parser[DataType] = Parser.lines
+type DataType = List[Digits]
 
 object Day03 extends Year2025Day[DataType](3, "Lobby"):
 
@@ -23,10 +21,10 @@ object Day03 extends Year2025Day[DataType](3, "Lobby"):
     rec(bank, cnt - 1)
 
   override def part1(banks: DataType): EResult =
-    banks.map(findMaxJoltage(_,2)).sum.toRight
+    banks.map(bank => findMaxJoltage(bank.toList, 2)).sum.toRight
 
   override def part2(banks: DataType): EResult =
-    banks.map(findMaxJoltage(_,12)).sum.toRight
+    banks.map(bank => findMaxJoltage(bank.toList, 12)).sum.toRight
 
   override val tests: List[TestCase] = List(
     TestCase("Test1", "987654321111111\n811111111111119\n234234234234278\n818181911112111", Some(357) -> Some(3121910778619L)),

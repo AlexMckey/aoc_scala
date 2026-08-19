@@ -8,7 +8,7 @@ object ImportBundlesTest extends TestSuite:
       import mckey_lib.aoc.*
       import mckey_lib.syntax.toRight
 
-      val parsed = summon[Parser[Int]].parse("42")
+      val parsed = summon[Parse[Int]].parse("42")
       val result: EResult = 42.toRight
 
       assert(parsed == Right(42))

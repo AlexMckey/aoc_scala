@@ -3,8 +3,7 @@ package mckey_lib.geometry.grid
 import mckey_lib.{Neighbors, Pair}
 import mckey_lib.ops.IntOps.{*<, +<, -<, gcd, posMod}
 import mckey_lib.grid.Grid
-import mckey_lib.ops.TupleOps.{fold, map1}
-import mckey_lib.parser.{Parser, ParserError}
+import mckey_lib.parser.{Cursor, Parse, ParseError}
 import mckey_lib.typeclasses.*
 import mckey_lib.typeclasses.given
 
@@ -241,23 +240,33 @@ object Pos:
   /** Alias for Zero. */
   val Origin: Pos = Zero
 
-  private val posRe = """\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*""".r
-  private val posParensRe = """\s*\(\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*\)\s*""".r
   private inline def absLong(n: Int): Long =
     if n == Int.MinValue then Int.MaxValue +< 1 else n.abs.toLong
 
-  private def parsePos(x: String, y: String): Option[Pos] =
-    (x, y).map1(_.toIntOption).sequence.map(_.fold(Pos.apply))
+  given posParse: Parse[Pos] with
+    def parseFrom(c: Cursor): Either[ParseError, Pos] =
+      c.skipHSpace()
+      val paren = c.rest.startsWith("(")
+      if paren then c.advance(1)
+      for
+        x <- summon[Parse[Int]].parseFrom(c)
+        _ <-
+          c.skipHSpace()
+          if c.rest.startsWith(",") || c.rest.startsWith(";") then
+            c.advance(1)
+            Right(())
+          else Right(())
+        y <- summon[Parse[Int]].parseFrom(c)
+        _ <-
+          if paren then
+            c.skipHSpace()
+            c.expectLiteral(")")
+          else Right(())
+      yield Pos(x, y)
 
-  given posParser: Parser[Pos] = s =>
-    s match
-      case posRe(x, y)       => parsePos(x, y).toRight(ParserError(s"'$s' cannot be parsed into Pos"))
-      case posParensRe(x, y) => parsePos(x, y).toRight(ParserError(s"'$s' cannot be parsed into Pos"))
-      case _                 => Left(ParserError(s"'$s' cannot be parsed into Pos"))
-
-  /** Extracts a Pos from "x,y", "x;y", "(x,y)", or "(x;y)" strings. */
+  /** Extracts a Pos from "x,y", "x y", "x;y", "(x,y)", or "(x;y)" strings. */
   def unapply(s: String): Option[Pos] =
-    posParser.parse(s.trim).toOption
+    summon[Parse[Pos]].parse(s.trim).toOption
 
   /** Builds a neighbor function from the supplied directions and an optional edge filter. */
   def near(dirs: Seq[Dir])(f: (Pos, Pos) => Boolean = (_, _) => true): Neighbors[Pos] =

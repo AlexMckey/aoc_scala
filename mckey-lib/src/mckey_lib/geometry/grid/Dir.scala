@@ -1,7 +1,7 @@
 package mckey_lib.geometry.grid
 
 import mckey_lib.ops.IntOps.%%
-import mckey_lib.parser.{Parser, ParserError}
+import mckey_lib.parser.{Cursor, Parse, ParseError}
 
 /** Normalized 2D direction backed by a Pos with coordinates in -1..1.
   * Direction rotations use grid coordinates by default, where y grows downward.
@@ -56,14 +56,29 @@ object Dir:
   def fromChar(c: Char): Dir = fromCharOption(c).getOrElse:
       throw IllegalArgumentException(s"Unknown direction char: '$c'")
 
-  /** Parses one cardinal direction character: N/U/^, S/D/v, E/R/> or W/L/<. */
-  given dirParser: Parser[Dir] = s =>
-    val value = s.trim
-    if value.length == 1 then
-      fromCharOption(value.head)
-        .toRight(ParserError(s"'$value' is not a cardinal direction"))
-    else
-      Left(ParserError(s"'$value' is not a single direction character"))
+  /** One cardinal character: N/U/^, S/D/v, E/R/> or W/L/<. Consumes only that character. */
+  given dirParse: Parse[Dir] with
+    def parseFrom(c: Cursor): Either[ParseError, Dir] =
+      val mark = c.absolutePos
+      c.skipHSpace()
+      if c.isEmpty then
+        val e = c.error("expected direction")
+        c.restore(mark)
+        Left(e)
+      else
+        val ch = c.charAt(0)
+        fromCharOption(ch) match
+          case Some(dir) =>
+            c.advance(1)
+            Right(dir)
+          case None =>
+            val e = c.error(s"expected direction, got '$ch'")
+            c.restore(mark)
+            Left(e)
+
+  extension (c: Char)
+    /** Cardinal grid direction: N/U/^, S/D/v, E/R/>, W/L/<. */
+    def asGridDir: Dir = fromChar(c)
 
   /** Extracts a cardinal direction from the first character of a string. */
   def unapply(s: String): Option[Dir] = s.headOption.flatMap(charsToDir.get)

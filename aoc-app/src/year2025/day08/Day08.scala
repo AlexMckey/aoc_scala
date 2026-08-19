@@ -9,8 +9,6 @@ import scala.collection.mutable
 
 type Input = List[Pos3D]
 
-given Parser[Input] = Parser.nonEmptyLines[Pos3D]
-
 object Day08 extends Year2025Day[Input](8, "Playground"):
 
   private case class Edge(a: Pos3D, b: Pos3D, distance2: Long)

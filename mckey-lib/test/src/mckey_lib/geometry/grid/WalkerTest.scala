@@ -1,6 +1,5 @@
-package mckey_lib.grid.walker
+package mckey_lib.geometry.grid
 
-import mckey_lib.geometry.grid.{Dir, Pos}
 import utest.*
 
 object WalkerTest extends TestSuite:

@@ -11,17 +11,23 @@ type Shape = CharGrid
 case class Region(size: Pos, counts: List[Int])
 case class Input(shapes: List[Shape], regions: List[Region])
 
-given Parser[Pos] = Parser.splitAs("x")
-given Parser[List[Int]] = Parser.ints
-given Parser[Shape] = Parser.lines[String].map(lines => CharGrid.fromLines(lines.tail))
-given Parser[Region] = Parser.splitAs(": ")
-given Parser[Input] = Parser.blocks[String].flatMap: blocks =>
-  for
-    shapes  <- Parser.traverse(blocks.init)(summon[Parser[Shape]].parse)
-    regions <- Parser.lines[Region].parse(blocks.last)
-  yield Input(shapes, regions)
+@fmt("{w}x{h}: {counts: }")
+case class RawRegion(w: Int, h: Int, counts: List[Int]) derives Parse
 
 object Day12 extends Year2025Day[Input](12, "Christmas Tree Farm", "exact-cover"):
+
+  private def parseShape(block: String): Shape =
+    CharGrid.fromLines(block.linesIterator.filter(_.nonEmpty).toVector.tail)
+
+  override def parse(input: String): Parsed[Input] =
+    val blocks = input.split("\n\n").toList
+    Input(
+      blocks.init.map(parseShape),
+      blocks.last.linesIterator.filter(_.nonEmpty).map: line =>
+        val r = Parse.unsafe[RawRegion](line)
+        Region(Pos(r.w, r.h), r.counts)
+      .toList
+    ).toRight
 
   private def placementMask(shape: Shape, offset: Pos, boardWidth: Int): BigInt =
     shape.allPosOf('#').foldLeft(BigInt(0)): (mask, p) =>

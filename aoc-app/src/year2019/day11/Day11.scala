@@ -7,8 +7,6 @@ import year2019.day11.Tile.{Black, White}
 
 type Input = Vector[Long]
 
-given parser: Parser[Input] = Parser.longs.map(_.toVector)
-
 object Day11 extends Year2019Day[Input](11, "Space Police"):
 
   override def part1(input: Input): EResult =

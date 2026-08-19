@@ -7,8 +7,6 @@ import year2024.Year2024Day
 type Input = List[Long]
 type Changes = (Int, Int, Int, Int)
 
-given Parser[Input] = Parser.nonEmptyLines[Long]
-
 object Day22 extends Year2024Day[Input](22, "Monkey Market"):
   private val modulus = 16777216L
 

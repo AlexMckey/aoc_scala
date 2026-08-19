@@ -19,19 +19,19 @@ private final case class Extent(id: Long, pos: Int, len: Int):
 
 type Input = (files: Vector[Extent], blanks: Vector[Extent])
 
-given Parser[Input] = input =>
-  input.trim.toVector
-    .foldLeft((true, 0, 0, (Vector.empty[Extent], Vector.empty[Extent]))):
-      case ((true, index, pos, (files, blanks)), char) =>
-        val len = char.asDigit
-        (false, index, pos + len, (Extent(index.toLong, pos, len) +: files, blanks))
-      case ((false, index, pos, (files, blanks)), char) =>
-        val len = char.asDigit
-        (true, index + 1, pos + len, (files, blanks :+ Extent(index.toLong, pos, len)))
-    ._4
-    .toRight
-
 object Day09 extends Year2024Day[Input](9, "Disk Fragmenter", "unfold"):
+
+  override def parse(input: String): Parsed[Input] =
+    input.trim.toVector
+      .foldLeft((true, 0, 0, (Vector.empty[Extent], Vector.empty[Extent]))):
+        case ((true, index, pos, (files, blanks)), char) =>
+          val len = char.asDigit
+          (false, index, pos + len, (Extent(index.toLong, pos, len) +: files, blanks))
+        case ((false, index, pos, (files, blanks)), char) =>
+          val len = char.asDigit
+          (true, index + 1, pos + len, (files, blanks :+ Extent(index.toLong, pos, len)))
+      ._4
+      .toRight
 
   private val sampleInput = "2333133121414131402"
 

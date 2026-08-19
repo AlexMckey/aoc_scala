@@ -2,6 +2,7 @@ package mckey_lib.grid
 
 import mckey_lib.Neighbors
 import mckey_lib.geometry.grid.*
+import mckey_lib.parser.{Cursor, Parse, Parsed}
 
 import scala.collection.mutable
 
@@ -191,42 +192,6 @@ final class Grid[+A] private (
         .filter(contains)
         .filter(next => predicate(this, pos, next))
 
-  /** Flood fill from `start` over cells accepted by `canVisit`. */
-  def floodFill(
-      start: Pos,
-      canVisit: (Pos, A) => Boolean = (_, _) => true,
-      directions: Seq[Dir] = Dirs.Axis
-  ): Set[Pos] =
-    if !contains(start) || !canVisit(start, apply(start)) then Set.empty
-    else
-      val neighbors: Neighbors[Pos] = near(directions): (_, _, next) =>
-        canVisit(next, apply(next))
-      mckey_lib.traverse.BFS.floodFill(start, neighbors)
-
-  /** Connected components joined by adjacent cell pairs satisfying `same`. */
-  def components(
-      same: (A, A) => Boolean = _ == _,
-      directions: Seq[Dir] = Dirs.Axis
-  ): List[Set[Pos]] =
-    val remaining = scala.collection.mutable.Set.from(allPos)
-    val result = scala.collection.mutable.ListBuffer.empty[Set[Pos]]
-    while remaining.nonEmpty do
-      val start = remaining.head
-      val component = scala.collection.mutable.Set(start)
-      val toVisit = scala.collection.mutable.Queue(start)
-      remaining -= start
-      while toVisit.nonEmpty do
-        val current = toVisit.dequeue()
-        val adjacent = near(directions): (_, _, candidate) =>
-          remaining.contains(candidate) && same(apply(current), apply(candidate))
-        for next <- adjacent(current) do
-          remaining -= next
-          component += next
-          toVisit.enqueue(next)
-      remaining --= component
-      result += component.toSet
-    result.toList
-
   def mkString(
       cellSep: String = "",
       rowSep: String = "\n"
@@ -334,3 +299,28 @@ object Grid:
 
   def tabulate[A](dimensions: Pos)(f: Pos => A): Grid[A] =
     tabulate(dimensions.x, dimensions.y)(f)
+
+  /** Remaining window as a rectangular character grid. Newlines are structure;
+    * interior spaces stay. Ragged rows are a parse error, not an exception.
+    */
+  given parseCharGrid: Parse[Grid[Char]] with
+    def parseFrom(c: Cursor): Parsed[Grid[Char]] =
+      val start = c.absolutePos
+      val text = c.takeRest()
+      if text.isEmpty then Right(Grid.empty)
+      else
+        val lines = text.linesIterator.toVector
+        if lines.isEmpty then Right(Grid.empty)
+        else
+          val width = lines.head.length
+          lines.zipWithIndex.find(_._1.length != width) match
+            case None =>
+              Right(CharGrid.fromLines(lines))
+            case Some((row, i)) =>
+              val offset = start + lines.iterator.take(i).map(_.length + 1).sum
+              c.restore(offset.min(c.limit))
+              Left(
+                c.error(
+                  s"ragged grid: row ${i + 1} has width ${row.length}, expected $width"
+                )
+              )

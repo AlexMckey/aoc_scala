@@ -23,8 +23,9 @@ import year2025.day12exact.Day12 as Day12ExactCover
 val YEAR = 2025
 
 abstract class Year2025Day[Input](day: Int, title: String = "", alt: String = "")
-                                 (using override val parser: Parser[Input])
-  extends AoCSol[Input] { val id = SolId(YEAR, day, title, alt) }
+    (using AutoParse[Input])
+    extends AoCSol[Input]:
+  val id = SolId(YEAR, day, title, alt)
 
 object Year2025 extends YearRunner(YEAR, summon[Config]):
   override def solutions: List[AoCSol[?]] =

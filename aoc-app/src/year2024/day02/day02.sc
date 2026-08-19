@@ -10,9 +10,7 @@ val sample =
     |8 6 4 4 1
     |1 3 6 7 9""".stripMargin
 
-val inputParser = summon[Parser[Input]]
-
-val parsed = inputParser.parse(sample).toOption.get
+val parsed = Parse.unsafe[Input](sample)
 
 Day02.part1(parsed)
 Day02.part2(parsed)
@@ -26,6 +24,6 @@ val withOneBadLevel =
     |10 13 15 18 9
     |10 13 15 18 11""".stripMargin
 
-val parsedWithOneBadLevel = inputParser.parse(withOneBadLevel).toOption.get
+val parsedWithOneBadLevel = Parse.unsafe[Input](withOneBadLevel)
 
 parsedWithOneBadLevel.map(report => Day02.part1(List(report)) -> Day02.part2(List(report)))

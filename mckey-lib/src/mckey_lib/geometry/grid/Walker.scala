@@ -1,8 +1,6 @@
-package mckey_lib.grid.walker
+package mckey_lib.geometry.grid
 
-import mckey_lib.geometry.grid.{Dir, Pos}
-
-/** Grid walker state: current position plus facing direction. */
+/** Position plus facing direction. Independent of a concrete grid. */
 final case class Walker(pos: Pos, dir: Dir):
 
   /** Moves one step forward in the current direction. */

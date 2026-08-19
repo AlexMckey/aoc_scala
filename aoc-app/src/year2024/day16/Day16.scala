@@ -7,7 +7,7 @@ import mckey_lib.syntax.*
 import mckey_lib.grids.given
 import year2024.Year2024Day
 
-final case class Maze(grid: CharGrid):
+final case class Maze(grid: CharGrid) derives Parse:
   private val start = Walker(grid.posOf('S').get, Dir.E)
   private val endPos = grid.posOf('E').get
 
@@ -37,9 +37,8 @@ final case class Maze(grid: CharGrid):
 
 type Input = Maze
 
-given Parser[Input] = summon[Parser[CharGrid]].map(Maze.apply)
-
 object Day16 extends Year2024Day[Input](16, "Reindeer Maze"):
+
   private val sample1 =
     """###############
       |#.......#....E#

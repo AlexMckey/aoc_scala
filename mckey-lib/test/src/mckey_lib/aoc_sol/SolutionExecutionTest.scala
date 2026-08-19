@@ -2,7 +2,7 @@ package mckey_lib.aoc_sol
 
 import mckey_lib.aoc_sol.execution.PerformanceMetrics
 import mckey_lib.aoc_sol.execution.PartStatus
-import mckey_lib.parser.{Parsed, Parser, ParserError}
+import mckey_lib.parser.{Parse, ParseError, Parsed}
 import utest.*
 
 object SolutionExecutionTest extends TestSuite:
@@ -23,12 +23,12 @@ object SolutionExecutionTest extends TestSuite:
       Right(data * 3)
 
   val tests = Tests:
-    test("toEResult converts ParserError to AOCError.ParseError"):
-      val parsed: Parsed[Int] = Left(ParserError("bad input", "Lines[0]"))
+    test("toEResult converts ParseError to AOCError.ParseError"):
+      val parsed: Parsed[Int] = Left(ParseError("bad input").inField("line[0]"))
 
-      assert(parsed.toEResult == Left(AOCError.ParseError("Error at Lines[0]: bad input")))
+      assert(parsed.toEResult == Left(AOCError.ParseError("parse error at 1:1 (line[0]): bad input")))
 
-    test("run uses solution expectations"):
+    test("run uses automatic Parse[Int] and solution expectations"):
       val result = SampleSolution.run("42")
 
       assert(result.id == SampleSolution.id)
@@ -69,6 +69,18 @@ object SolutionExecutionTest extends TestSuite:
       assert(result.res1.result.isLeft)
       assert(result.res2.result.isLeft)
       assert(partCalls == 0)
+
+    test("override parse is used instead of automatic Parse"):
+      val solution = new AoCSol[List[Int]]:
+        override val id: SolId = SolId(2025, 5)
+        override def parse(input: String): Parsed[List[Int]] =
+          summon[Parse[Int]].sepBy(";").parse(input)
+        override def part1(data: List[Int]): EResult = Right(data.sum)
+        override def part2(data: List[Int]): EResult = Right(data.length)
+
+      val result = solution.run("1;2;3")
+      assert(result.res1.result == Right(6))
+      assert(result.res2.result == Right(3))
 
     test("part status distinguishes verified, unverified, unsolved, and failed results"):
       assert(SampleSolution.run("42").res1.status == PartStatus.Passed)

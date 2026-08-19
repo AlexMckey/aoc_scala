@@ -12,7 +12,7 @@ val sampleInput =
     |01329801
     |10456732""".stripMargin
 
-val grid = summon[Parser[CharGrid]].parse(sampleInput).toOption.get
+val grid = Parse.unsafe[CharGrid](sampleInput)
 val starts = grid.allPosOf('0').toVector
 val neighbors = grid.near(Dirs.Axis)((g, from, to) => g(to) - g(from) == 1)
 

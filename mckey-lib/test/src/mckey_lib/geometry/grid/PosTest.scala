@@ -1,7 +1,7 @@
 package mckey_lib.geometry.grid
 
 import mckey_lib.Pair
-import mckey_lib.parser.Parser
+import mckey_lib.parser.Parse
 import utest.*
 
 object PosTest extends TestSuite:
@@ -238,12 +238,15 @@ object PosTest extends TestSuite:
       assert(Pos.unapply(" ( -3 ; 4 ) ") == Some(Pos(-3, 4)))
       assert(Pos.unapply("-3,4") == Some(Pos(-3, 4)))
       assert(Pos.unapply("5;-6") == Some(Pos(5, -6)))
+      assert(Pos.unapply("3 4") == Some(Pos(3, 4)))
     }
 
-    test("posParser returns Right for valid input and ParserError for invalid input") {
-      val parser = summon[Parser[Pos]]
+    test("Parse[Pos] accepts supported formats") {
+      val parser = summon[Parse[Pos]]
 
       assert(parser.parse("(7,8)") == Right(Pos(7, 8)))
+      assert(parser.parse("7;8") == Right(Pos(7, 8)))
+      assert(parser.parse("7 8") == Right(Pos(7, 8)))
       assert(parser.parse("bad").isLeft)
     }
 

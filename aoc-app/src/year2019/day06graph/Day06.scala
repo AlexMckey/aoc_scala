@@ -5,16 +5,15 @@ import mckey_lib.algo.*
 import mckey_lib.syntax.*
 import year2019.Year2019Day
 
-type Orbit = (String, String)
-type Input = List[Orbit]
+@fmt("{parent}){child}")
+case class Orbit(parent: Word, child: Word) derives Parse
 
-given Parser[Orbit] = Parser.splitAs[Orbit]("\\)")
-given Parser[Input] = Parser.lines
+type Input = List[Orbit]
 
 object Day06 extends Year2019Day[Input](6, "Universal Orbit Map", "graph"):
 
   private def edges(orbits: Input): List[Edge[String]] =
-    orbits.map((parent, child) => Edge(parent, child))
+    orbits.map(o => Edge(o.parent.value, o.child.value))
 
   private def totalOrbits(orbits: Input): Int =
     val graph = Graph.fromEdges(edges(orbits))
@@ -23,7 +22,7 @@ object Day06 extends Year2019Day[Input](6, "Universal Orbit Map", "graph"):
 
   private def transferPath(orbits: Input): Option[Int] =
     val graph = Graph.fromEdges(edges(orbits)).bidirectional
-    val parents = orbits.map(_.swap).toMap
+    val parents = orbits.map(o => o.child.value -> o.parent.value).toMap
     val next: Neighbors[String] = graph.neighbors
     for
       start <- parents.get("YOU")

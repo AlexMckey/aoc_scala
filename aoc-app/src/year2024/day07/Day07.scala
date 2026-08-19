@@ -10,7 +10,8 @@ type Input = List[Equation]
 val simpleOps: List[Operation] = List(_ + _, _ * _)
 val concat: Operation = (a, b) => s"$a$b".toLong
 
-case class Equation(res: Long, args: List[Long]):
+@fmt("{res}: {args: }")
+case class Equation(res: Long, args: List[Long]) derives Parse:
   def check(ops: List[Operation]): Boolean =
     def rec(acc: Long, remaining: List[Long]): Boolean =
       remaining match
@@ -21,10 +22,6 @@ case class Equation(res: Long, args: List[Long]):
     args match
       case first :: rest => rec(first, rest)
       case Nil           => false
-
-given Parser[List[Long]] = Parser.splitSeq[Long](" ")
-given Parser[Equation] = Parser.splitAs[Equation](": ")
-given Parser[Input] = Parser.lines[Equation]
 
 object Day07 extends Year2024Day[Input](7, "Bridge Repair"):
 

@@ -5,11 +5,8 @@ import mckey_lib.syntax.*
 import mckey_lib.memo.{Cache, Memo}
 import year2024.Year2024Day
 
-final case class Input(towels: List[String], designs: Array[String])
-
-given Parser[List[String]] = Parser.splitSeq[String](", ")
-given Parser[Array[String]] = Parser.lines[String].map(_.toArray)
-given Parser[Input] = Parser.blocksAs[Input]
+@fmt("{towels:, }\n\n{designs:\n}")
+case class Input(towels: List[Word], designs: List[Word]) derives Parse
 
 object Day19 extends Year2024Day[Input](19, "Linen Layout"):
   private val sample =
@@ -31,7 +28,9 @@ object Day19 extends Year2024Day[Input](19, "Linen Layout"):
       else towels.iterator.filter(design.startsWith(_, idx)).map(t => recur(idx + t.length)).sum
     rec(0)
 
-  private def variations(input: Input): Array[Long] = input.designs.map(count(_, input.towels))
+  private def variations(input: Input): Array[Long] =
+    val towels = input.towels.map(_.value)
+    input.designs.iterator.map(d => count(d.value, towels)).toArray
 
   override def part1(input: Input): EResult = variations(input).count(_ != 0).toRight
   override def part2(input: Input): EResult = variations(input).sum.toRight

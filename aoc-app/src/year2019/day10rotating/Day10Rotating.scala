@@ -2,13 +2,11 @@ package year2019.day10rotating
 
 import mckey_lib.aoc.*
 import mckey_lib.grids.*
+import mckey_lib.grids.given
 import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 type Input = MapGrid[Char]
-
-given Parser[Input] =
-  CharGrid.parser.map(grid => MapGrid.fromGrid(grid, _ == '.'))
 
 object Day10Rotating extends Year2019Day[Input](10, "Monitoring Station", "rotating"):
 

@@ -10,9 +10,10 @@ val layerSize = width * height
 
 type ImageLayers = Vector[String]
 
-given Parser[ImageLayers] = _.trim.grouped(layerSize).toVector.toRight
-
 object Day08 extends Year2019Day[ImageLayers](8, "Space Image Format", "linear"):
+
+  override def parse(input: String): Parsed[ImageLayers] =
+    input.trim.grouped(layerSize).toVector.toRight
 
   def countInLayer(layer: String, pixel: Char): Int = layer.count(_ == pixel)
 

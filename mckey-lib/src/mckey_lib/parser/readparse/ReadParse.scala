@@ -1,4 +1,4 @@
-package mckey_lib.parser
+package mckey_lib.parser.readparse
 
 import scala.annotation.tailrec
 import scala.compiletime.constValueTuple
@@ -28,7 +28,7 @@ case class ParserError(msg: String, path: String = "") {
     copy(path = if path.isEmpty then section else s"$section.$path")
 }
 
-type Parsed[A] = Either[ParserError, A]
+type ReadParsed[A] = Either[ParserError, A]
 
 // ============================================================================
 // Typeclass used by splitAs/matchedAs derivation. Public so Scala can legally
@@ -77,7 +77,7 @@ private def applyParsers(
                           tokens:  List[String],
                           parsers: List[Parser[Any]],
                           labels:  List[String]
-                        ): Parsed[List[Any]] =
+                        ): ReadParsed[List[Any]] =
   applyParsersIndexed(tokens.zipWithIndex, parsers, labels, _ => None)
 
 private def applyParsersIndexed(
@@ -85,9 +85,9 @@ private def applyParsersIndexed(
                                  parsers: List[Parser[Any]],
                                  labels:  List[String],
                                  context: Int => Option[String]
-                               ): Parsed[List[Any]] =
+                               ): ReadParsed[List[Any]] =
   @tailrec
-  def loop(ts: List[(String, Int)], ps: List[Parser[Any]], ls: List[String], acc: List[Any]): Parsed[List[Any]] =
+  def loop(ts: List[(String, Int)], ps: List[Parser[Any]], ls: List[String], acc: List[Any]): ReadParsed[List[Any]] =
     (ts, ps) match
       case (rest, Nil) =>
         if rest.nonEmpty then Left(ParserError(s"Extra tokens: [${rest.map(_._1).mkString(", ")}]"))
@@ -108,7 +108,7 @@ private def applyParsersIndexed(
 private def applyFragmentsAs[T](
                                  fragments: List[(String, Int)],
                                  context: Int => String
-                               )(using b: ParserBuildable[T]): Parsed[T] =
+                               )(using b: ParserBuildable[T]): ReadParsed[T] =
   applyParsersIndexed(fragments, b.parsers, b.labels, idx => Some(context(idx))).map(b.build)
 
 /** Small parser typeclass used by AoC solutions and library combinators.
@@ -120,13 +120,13 @@ private def applyFragmentsAs[T](
 trait Parser[+A]:
   self =>
   /** Parses one input fragment into `A`. */
-  def parse(s: String): Parsed[A]
+  def parse(s: String): ReadParsed[A]
 
   /** Transforms a successful parse result. */
   def map[B](f: A => B): Parser[B] = s => self.parse(s).map(f)
 
   /** Chains parsing with a transformation that may fail. */
-  def flatMap[B](f: A => Parsed[B]): Parser[B] = s => self.parse(s).flatMap(f)
+  def flatMap[B](f: A => ReadParsed[B]): Parser[B] = s => self.parse(s).flatMap(f)
 
   /** Trims the input fragment before passing it to this parser. */
   def trimmed: Parser[A] = s => self.parse(s.trim)
@@ -143,8 +143,8 @@ trait Parser[+A]:
 
 object Parser:
   /** Turns multiple parsed values into one parsed list, stopping at the first error. */
-  def sequence[A](values: IterableOnce[Parsed[A]]): Parsed[List[A]] =
-    values.iterator.foldLeft(Right(List.empty[A]): Parsed[List[A]]):
+  def sequence[A](values: IterableOnce[ReadParsed[A]]): ReadParsed[List[A]] =
+    values.iterator.foldLeft(Right(List.empty[A]): ReadParsed[List[A]]):
       (result, value) =>
         for
           parsed <- result
@@ -153,7 +153,7 @@ object Parser:
     .map(_.reverse)
 
   /** Parses multiple values with the same function. */
-  def traverse[A, B](values: IterableOnce[A])(f: A => Parsed[B]): Parsed[List[B]] =
+  def traverse[A, B](values: IterableOnce[A])(f: A => ReadParsed[B]): ReadParsed[List[B]] =
     sequence(values.iterator.map(f))
 
   // ============================================================================
@@ -285,11 +285,11 @@ object Parser:
   def longs: Parser[List[Long]] = matchedSeq[Long](NumRegex.r)
 
   // ============================================================================
-  // Traversal for converting C[Parsed[T]] into Parsed[C[T]]
+  // Traversal for converting C[ReadParsed[T]] into ReadParsed[C[T]]
   // ============================================================================
-  private def traverseIndexed[A](items: List[(String, Int)], context: Int => String)(using p: Parser[A]): Parsed[List[A]] =
+  private def traverseIndexed[A](items: List[(String, Int)], context: Int => String)(using p: Parser[A]): ReadParsed[List[A]] =
     @tailrec
-    def loop(remaining: List[(String, Int)], acc: List[A]): Parsed[List[A]] =
+    def loop(remaining: List[(String, Int)], acc: List[A]): ReadParsed[List[A]] =
       remaining match
         case Nil => Right(acc.reverse)
         case (item, idx) :: tail =>

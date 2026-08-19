@@ -1,10 +1,8 @@
 package year2019.day08
 
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.grid.{Grid, CharGrid, blocks}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 import year2019.Year2019Day
 
 val width = 25
@@ -12,10 +10,10 @@ val height = 6
 
 type ImageLayers = Vector[CharGrid]
 
-given Parser[ImageLayers] = _.trim.grouped(width * height)
-  .map(Grid.fromValues(width, height, _)).toVector.toRight
-
 object Day08 extends Year2019Day[ImageLayers](8, "Space Image Format"):
+
+  override def parse(input: String): Parsed[ImageLayers] =
+    input.trim.grouped(width * height).map(Grid.fromValues(width, height, _)).toVector.toRight
 
   extension (layer: CharGrid)
     def check: Int = layer.countA('1') * layer.countA('2')

@@ -5,8 +5,6 @@ import mckey_lib.syntax.*
 import year2019.Year2019Day
 import year2019.intcode.{IntcodeComputer, IntcodeState, Program, RunResult}
 
-given Parser[Program] = Parser.longs.map(_.toVector)
-
 object Day07 extends Year2019Day[Program](7, "Amplification Circuit"):
 
   private def init(program: Program, phaseSettings: IndexedSeq[Int]): IndexedSeq[IntcodeComputer] =

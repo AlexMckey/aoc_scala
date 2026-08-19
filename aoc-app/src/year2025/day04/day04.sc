@@ -14,7 +14,7 @@ val sample =
     |.@@@@@@@@.
     |@.@.@@@.@.""".stripMargin
 
-val grid = CharGrid.parser.parse(sample).fold(error => throw IllegalArgumentException(error.toString), identity)
+val grid = CharGrid.fromString(sample)
 val paperPositions = grid.allPosOf('@').toSet
 
 def paperNeighborCount(papers: Set[Pos])(pos: Pos): Int =

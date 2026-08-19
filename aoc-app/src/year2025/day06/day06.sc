@@ -9,7 +9,7 @@ val sample =
     |  6 98  215 314
     |*   +   *   +  """.stripMargin
 
-val lines = Parser.lines[String].parse(sample).toOption.get
+val lines = Parse.unsafe[List[Line]](sample).map(_.value)
 val numberRows = lines.init
 val operationRow = lines.last
 val operations = operationRow.filterNot(_.isWhitespace)

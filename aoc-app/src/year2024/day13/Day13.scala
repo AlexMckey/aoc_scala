@@ -1,13 +1,20 @@
 package year2024.day13
 
 import year2024.Year2024Day
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.collection.sumMap
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
-case class ClawMachine(a: Pos, b: Pos, p: Pos):
+@fmt("""
+  |Button A: X+{a_x}, Y+{a_y}
+  |Button B: X+{b_x}, Y+{b_y}
+  |Prize: X={p_x}, Y={p_y}
+""")
+case class ClawMachine(a_x: Int, a_y: Int, b_x: Int, b_y: Int, p_x: Int, p_y: Int) derives Parse:
+  def a: Pos = Pos(a_x, a_y)
+  def b: Pos = Pos(b_x, b_y)
+  def p: Pos = Pos(p_x, p_y)
+
   def solve(offset: Long = 0L, maxPresses: Long = Long.MaxValue): Option[(Long, Long)] =
     val px = p.x.toLong + offset
     val py = p.y.toLong + offset
@@ -16,19 +23,16 @@ case class ClawMachine(a: Pos, b: Pos, p: Pos):
     Option.when(bd != 0 && bn % bd == 0 && ad != 0 && an % ad == 0)(an / ad -> bn / bd)
       .filter((a, b) => a >= 0 && b >= 0 && a <= maxPresses && b <= maxPresses)
 
-type Input = List[ClawMachine]
-
-given Parser[ClawMachine] = Parser.ints.map: v =>
-  ClawMachine(Pos(v(0), v(1)), Pos(v(2), v(3)), Pos(v(4), v(5)))
-given parser: Parser[Input] = Parser.blocks[ClawMachine]
+@fmt("{machines:\n\n}")
+case class Input(machines: List[ClawMachine]) derives Parse
 
 object Day13 extends Year2024Day[Input](13, "Claw Contraption"):
 
   override def part1(data: Input): EResult =
-    data.flatMap(_.solve(maxPresses = 100)).sumMap((a, b) => a * 3 + b).toRight
+    data.machines.flatMap(_.solve(maxPresses = 100)).sumMap((a, b) => a * 3 + b).toRight
 
   override def part2(data: Input): EResult =
-    data.flatMap(_.solve(10000000000000L)).sumMap((a, b) => a * 3 + b).toRight
+    data.machines.flatMap(_.solve(10000000000000L)).sumMap((a, b) => a * 3 + b).toRight
 
   override val tests: List[TestCase] = List(
     TestCase(

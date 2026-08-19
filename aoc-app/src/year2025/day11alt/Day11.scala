@@ -8,11 +8,14 @@ import year2025.Year2025Day
 type Device = String
 type Input = Map[Device, List[Device]]
 
-given Parser[List[Device]] = Parser.splitSeq(" +")
-given Parser[(Device, List[Device])] = Parser.splitAs(": ")
-given Parser[Input] = Parser.lines[(Device, List[Device])].map(_.toMap)
+@fmt("{src}: {dst: }")
+case class Link(src: Word, dst: List[Word]) derives Parse
 
 object Day11 extends Year2025Day[Input](11, "Reactor", "waypt"):
+
+  override def parse(input: String): Parsed[Input] =
+    summon[Parse[List[Link]]].parse(input).map:
+      _.map(link => link.src.value -> link.dst.map(_.value)).toMap
 
   private def countPaths(devices: Input, from: Device, to: Device): Long =
     given Cache[Device, Long] = Cache.empty

@@ -23,7 +23,7 @@ val sample =
     |984,92,344
     |425,690,689""".stripMargin
 
-val points = Parser.nonEmptyLines[Pos3D].parse(sample).toOption.get
+val points = Parse.unsafe[List[Pos3D]](sample)
 
 val edges =
   points

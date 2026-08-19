@@ -2,7 +2,7 @@ package mckey_lib.geometry.grid
 
 import mckey_lib.Neighbors
 import mckey_lib.ops.IntOps.{*<, -<}
-import mckey_lib.parser.{Parser, ParserError}
+import mckey_lib.parser.{Cursor, Parse, ParseError}
 
 /** A 3D position with integer coordinates. */
 final case class Pos3D(x: Int = 0, y: Int = 0, z: Int = 0):
@@ -131,28 +131,37 @@ object Pos3D:
   val Start: Pos3D = Zero
   val Origin: Pos3D = Zero
 
-  private val posRe = """\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*""".r
-  private val posParensRe = """\s*\(\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*[,;]\s*([+-]?\d+)\s*\)\s*""".r
-
   private inline def absLong(n: Int): Long =
     if n == Int.MinValue then Int.MaxValue.toLong + 1L else n.abs.toLong
 
-  private def parsePos(x: String, y: String, z: String): Option[Pos3D] =
-    for
-      px <- x.toIntOption
-      py <- y.toIntOption
-      pz <- z.toIntOption
-    yield Pos3D(px, py, pz)
+  given pos3DParse: Parse[Pos3D] with
+    def parseFrom(c: Cursor): Either[ParseError, Pos3D] =
+      c.skipHSpace()
+      val paren = c.rest.startsWith("(")
+      if paren then c.advance(1)
+      for
+        x <- summon[Parse[Int]].parseFrom(c)
+        _ <- expectSep(c)
+        y <- summon[Parse[Int]].parseFrom(c)
+        _ <- expectSep(c)
+        z <- summon[Parse[Int]].parseFrom(c)
+        _ <-
+          if paren then
+            c.skipHSpace()
+            c.expectLiteral(")")
+          else Right(())
+      yield Pos3D(x, y, z)
 
-  given pos3DParser: Parser[Pos3D] = s =>
-    s match
-      case posRe(x, y, z)       => parsePos(x, y, z).toRight(ParserError(s"'$s' cannot be parsed into Pos3D"))
-      case posParensRe(x, y, z) => parsePos(x, y, z).toRight(ParserError(s"'$s' cannot be parsed into Pos3D"))
-      case _                    => Left(ParserError(s"'$s' cannot be parsed into Pos3D"))
+  private def expectSep(c: Cursor): Either[ParseError, Unit] =
+    c.skipHSpace()
+    if c.rest.startsWith(",") || c.rest.startsWith(";") then
+      c.advance(1)
+      Right(())
+    else Left(c.error("expected ',' or ';' in Pos3D"))
 
   /** Extracts a Pos3D from comma- or semicolon-separated coordinates. */
   def unapply(s: String): Option[Pos3D] =
-    pos3DParser.parse(s.trim).toOption
+    summon[Parse[Pos3D]].parse(s.trim).toOption
 
   /** Builds a neighbor function from the supplied directions and an optional edge filter. */
   def near(dirs: Seq[Dir3D])(f: (Pos3D, Pos3D) => Boolean = (_, _) => true): Neighbors[Pos3D] =

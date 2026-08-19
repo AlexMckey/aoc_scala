@@ -1,8 +1,6 @@
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 
-import Parser.{*, given}
-
 import scala.collection.immutable.NumericRange
 
 val s1 = "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,\n1698522-1698528,446443-446449,38593856-38593862,565653-565659,\n824824821-824824827,2121212118-2121212124"
@@ -24,10 +22,12 @@ case class IDRange(l: Long, r: Long):
     val s = l.toString
     s.substring(0, s.length/2)
 
+@fmt("{l}-{r}")
+case class ParsedRange(l: Long, r: Long) derives Parse:
+  def toIdRange: IDRange = IDRange(l, r)
+
 type DataType = List[IDRange]
-given idr: Parser[IDRange] = Parser.splitAs("-")
-given given_read: Parser[DataType] = Parser.splitSeq(",")
-val rs = given_read.parse(s).getOrElse(List.empty)
+val rs = summon[Parse[ParsedRange]].sepBy(",").parse(s).toOption.get.map(_.toIdRange)
 
 rs.head.genInvalidId.toList
 rs(1).genInvalidId.toList
@@ -65,8 +65,5 @@ ids.filter(id => is.exists(_.contains(id))).toSet.sum
 
 val ss = s.split(',')
 val s0 = ss(0)
-
-val pp = Parser.splitAs[(Long, Long)]("-").map(_.to(_))
-pp.parse(s0)
-//pp.parse(s0).map(pair => pair._1 to pair._2)
-s0.split("""(\d+)-(\d+)""").map(_.toLong)//.map{case Array(l,r) => Range.Long(l,r)}
+val parsedPair = summon[Parse[ParsedRange]].parse(s0)
+parsedPair

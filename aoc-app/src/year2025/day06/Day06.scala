@@ -6,10 +6,10 @@ import year2025.Year2025Day
 
 import scala.annotation.tailrec
 
-type Input = List[String]
-type Problems = Seq[(Char, List[Long])]
+@fmt("{rows:\n}")
+case class Input(rows: List[Line]) derives Parse
 
-given Parser[Input] = Parser.lines
+type Problems = Seq[(Char, List[Long])]
 
 object Day06 extends Year2025Day[Input](6, "Trash Compactor"):
 
@@ -28,16 +28,18 @@ object Day06 extends Year2025Day[Input](6, "Trash Compactor"):
         val (numbers, rest) = columns.span(_.nonEmpty)
         chunks(rest.drop(1), numbers.map(_.toLong) :: acc)
 
-  override def part1(lines: Input): EResult =
-    val numbers = lines.init.map(_.trim.split("\\s+").map(_.toLong).toList).transpose
-    solve(lines.last.filterNot(_.isWhitespace).zip(numbers)).toRight
+  override def part1(data: Input): EResult =
+    val rows = data.rows.map(_.value)
+    val numbers = rows.init.map(_.trim.split("\\s+").map(_.toLong).toList).transpose
+    solve(rows.last.filterNot(_.isWhitespace).zip(numbers)).toRight
 
-  override def part2(lines: Input): EResult =
-    val rows = lines.init
-    val width = rows.map(_.length).max
-    val alignedRows = if rows.forall(_.length == width) then rows else rows.map(_.padTo(width, ' '))
+  override def part2(data: Input): EResult =
+    val rows = data.rows.map(_.value)
+    val numberRows = rows.init
+    val width = numberRows.map(_.length).max
+    val alignedRows = if numberRows.forall(_.length == width) then numberRows else numberRows.map(_.padTo(width, ' '))
     val columns = alignedRows.transpose.map(_.mkString.trim)
-    solve(lines.last.filterNot(_.isWhitespace).zip(chunks(columns))).toRight
+    solve(rows.last.filterNot(_.isWhitespace).zip(chunks(columns))).toRight
 
   override val tests: List[TestCase] = List(
     TestCase(

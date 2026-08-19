@@ -23,7 +23,12 @@ object Lights:
   def apply(s: String): Lights =
     Lights(s.indices.filter(s(_) == '#').foldLeft(0)((mask, i) => mask | (1 << i)), s.length)
 
-case class Machine(lights: Lights, buttons: List[Group], joltage: Group):
+given Parse[Group] = Parse.ints
+
+@fmt("[{pattern}] {buttons: } {{{joltage:,}}}")
+case class Machine(pattern: Word, buttons: List[Group], joltage: Group) derives Parse:
+  val lights: Lights = Lights(pattern.value)
+
   def lightPressCount: Option[Int] =
     BFS[Lights](Lights(0, lights.size), current => buttons.map(current.pushed)).search(lights).map(_._2)
 
@@ -59,17 +64,8 @@ case class Machine(lights: Lights, buttons: List[Group], joltage: Group):
 
 type Input = List[Machine]
 
-private val machineRegex = raw"\[([.#]+)] (.+) \{((?:\d+,?)+)}".r
-
-private case class MachineFields(lights: String, buttons: List[Group], joltage: Group):
-  def toMachine: Machine = Machine(Lights(lights), buttons, joltage)
-
-given Parser[Group] = Parser.ints
-given Parser[List[Group]] = Parser.splitSeq(" ")
-given Parser[Machine] = Parser.matchedAs[MachineFields](machineRegex).map(_.toMachine)
-given Parser[Input] = Parser.nonEmptyLines[Machine]
-
 object Day10 extends Year2025Day[Input](10, "Balance Bots"):
+
   override def part1(data: Input): EResult =
     data.map(machine => machine.lightPressCount.getOrElse(0)).sum.toRight
 

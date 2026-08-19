@@ -14,18 +14,19 @@ import FS.*
 
 type Input = List[FS]
 
-given Parser[Input] = _.trim
-  .map(_.asDigit)
-  .grouped(2)
-  .zipWithIndex
-  .flatMap:
-    case (Seq(file, free), id) => List(File(id, file), Free(free))
-    case (Seq(file), id)       => List(File(id, file))
-    case _                     => Nil
-  .toList
-  .toRight
-
 object Day09 extends Year2024Day[Input](9, "Disk Fragmenter"):
+
+  override def parse(input: String): Parsed[Input] =
+    input.trim
+      .map(_.asDigit)
+      .grouped(2)
+      .zipWithIndex
+      .flatMap:
+        case (Seq(file, free), id) => List(File(id, file), Free(free))
+        case (Seq(file), id)       => List(File(id, file))
+        case _                     => Nil
+      .toList
+      .toRight
 
   private val sampleInput = "2333133121414131402"
 

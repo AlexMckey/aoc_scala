@@ -1,7 +1,7 @@
 package mckey_lib.grid
 
 import mckey_lib.geometry.grid.*
-import mckey_lib.parser.Parser
+import mckey_lib.parser.Parse
 import utest.*
 
 object GridTest extends TestSuite:
@@ -111,9 +111,13 @@ object GridTest extends TestSuite:
         "aeiou".contains(g(next))
       assert(onlyVowels(Pos(1, 0)) == Vector(Pos(1, 1), Pos(0, 0)))
 
-    test("components compare adjacent cells, not only the component start"):
+    test("adjacent cells are available for BFS.components"):
       val values = Grid.fromRows(Seq(Seq(1, 2, 3)))
-      val components = values.components((left, right) => (left - right).abs <= 1)
+      val neighbors: mckey_lib.Neighbors[Pos] = pos =>
+        values.near(Dirs.Axis): (_, _, next) =>
+          (values(pos) - values(next)).abs <= 1
+        .apply(pos)
+      val components = mckey_lib.traverse.BFS.components(values.allPos.toSet)(neighbors)
 
       assert(components == List(Set(Pos(0, 0), Pos(1, 0), Pos(2, 0))))
 
@@ -136,11 +140,18 @@ object GridTest extends TestSuite:
       assertThrows[IllegalArgumentException](words.findPattern(0, "X".r).toVector)
       assertThrows[IllegalArgumentException](words.findPattern(1, "X".r, Seq(Dir.Stand)).toVector)
 
-    test("char grid parser"):
-      import CharGrid.given
-
-      val parser = summon[Parser[CharGrid]]
+    test("Parse[CharGrid] reads a rectangular grid"):
+      val parser = summon[Parse[CharGrid]]
 
       assert(parser.parse("ab\r\ncd") == Right(CharGrid.fromLines(Seq("ab", "cd"))))
       assert(parser.parse("") == Right(Grid.empty))
-      assert(parser.parse("ab\nc").left.exists(_.msg == "Grid rows must have equal widths: 2, 1"))
+
+    test("Parse[Grid[Char]] reads a window and reports ragged rows"):
+      val parser = summon[Parse[Grid[Char]]]
+      assert(parser.parse("ab\ncd") == Right(CharGrid.fromLines(Seq("ab", "cd"))))
+      assert(parser.parse("") == Right(Grid.empty))
+
+      val err = parser.parse("ab\nc").swap.toOption.get
+      assert(err.message.contains("ragged"))
+      assert(err.line == 2)
+      assert(err.col == 1)

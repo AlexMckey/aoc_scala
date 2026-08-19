@@ -1,11 +1,6 @@
 import mckey_lib.aoc.*
 import mckey_lib.algo.*
-
-type Orbit = (String, String)
-type Input = List[Orbit]
-
-given Parser[Orbit] = Parser.splitAs[Orbit]("\\)")
-given Parser[Input] = Parser.lines
+import year2019.day06.*
 
 val sample =
   """COM)B
@@ -22,18 +17,18 @@ val sample =
     |K)YOU
     |I)SAN""".stripMargin
 
-val orbits = summon[Parser[Input]].parse(sample).toOption.get
+val orbits = Parse.unsafe[Input](sample)
 
-val children = orbits.groupMap(_._1)(_._2)
+val children = orbits.groupMap(_.parent.value)(_.child.value)
 val childNeighbors: Neighbors[String] = children.getOrElse(_, Nil)
 val totalOrbits = BFS("COM", childNeighbors).traverse.values.sum
 
 val graph =
   orbits.foldLeft(Map.empty[String, List[String]].withDefaultValue(Nil)):
-    case (acc, (parent, child)) =>
+    case (acc, Orbit(parent, child)) =>
       acc
-        .updated(parent, child :: acc(parent))
-        .updated(child, parent :: acc(child))
+        .updated(parent.value, child.value :: acc(parent.value))
+        .updated(child.value, parent.value :: acc(child.value))
 
 val orbitNeighbors: Neighbors[String] = graph.getOrElse(_, Nil)
 val transfers = BFS("YOU", orbitNeighbors).distanceTo("SAN").map(_ - 2)

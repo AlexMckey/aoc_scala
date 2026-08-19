@@ -7,7 +7,8 @@ import year2025.Year2025Day
 
 case class Edge(a: Int, b: Int, ax: Int, bx: Int, distance2: Long)
 
-case class Problem(points: Vector[Pos3D], edges: Vector[Edge])
+case class Problem(points: Vector[Pos3D]) derives Parse:
+  lazy val edges: Vector[Edge] = sortedEdges(points)
 
 type Input = Problem
 
@@ -20,11 +21,6 @@ private def sortedEdges(points: Vector[Pos3D]): Vector[Edge] =
   yield Edge(a, b, pa.x, pb.x, pa <-> pb))
     .toVector
     .sortBy(_.distance2)
-
-given Parser[Input] =
-  Parser.nonEmptyLines[Pos3D].map: points =>
-    val indexedPoints = points.toVector
-    Problem(indexedPoints, sortedEdges(indexedPoints))
 
 object Day08 extends Year2025Day[Input](8, "Playground", "cached-edges"):
 

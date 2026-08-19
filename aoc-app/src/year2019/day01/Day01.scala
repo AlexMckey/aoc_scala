@@ -6,8 +6,6 @@ import year2019.Year2019Day
 
 type Input = List[Int]
 
-given Parser[Input] = Parser.ints
-
 object Day01 extends Year2019Day[Input](1, "The Tyranny of the Rocket Equation"):
 
   private def fuelRequired(mass: Int): Int =

@@ -9,9 +9,8 @@ import year2024.Year2024Day
 
 type Input = List[String]
 
-given Parser[Input] = Parser.nonEmptyLines[String]
-
 object Day21 extends Year2024Day[Input](21, "Keypad Conundrum"):
+
   private val sample =
     """029A
       |980A

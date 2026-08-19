@@ -5,28 +5,24 @@ import mckey_lib.maths.*
 import mckey_lib.syntax.*
 import year2025.Year2025Day
 
-type FreshIdRange = (Long, Long)
+/** One fresh-ID range: `3-5`. */
+@fmt("{from}-{to}")
+case class FreshIdRange(from: Long, to: Long) derives Parse
 
-case class CafeteriaInput(freshIdRanges: List[FreshIdRange], ids: List[Long])
+/** Two blank-line blocks: ranges, then IDs. */
+@fmt("{freshIdRanges}\n\n{ids}")
+case class CafeteriaInput(freshIdRanges: List[FreshIdRange], ids: List[Long]) derives Parse
 
-type Input = CafeteriaInput
+object Day05 extends Year2025Day[CafeteriaInput](5, "Cafeteria"):
 
-given Parser[FreshIdRange] = Parser.splitAs[FreshIdRange]("-")
+  private def freshIds(data: CafeteriaInput): IntervalSet =
+    IntervalSet.fromRanges(data.freshIdRanges.map(r => (r.from, r.to))*)
 
-given freshIdRangeLines: Parser[List[FreshIdRange]] = Parser.lines[FreshIdRange]
-given idLines: Parser[List[Long]] = Parser.lines[Long]
-given Parser[Input] = Parser.blocksAs[Input]
-
-object Day05 extends Year2025Day[Input](5, "Cafeteria"):
-
-  private def freshIds(data: Input): IntervalSet =
-    IntervalSet.fromRanges(data.freshIdRanges*)
-
-  override def part1(data: Input): EResult =
+  override def part1(data: CafeteriaInput): EResult =
     val ids = freshIds(data)
     data.ids.count(ids.contains).toRight
 
-  override def part2(data: Input): EResult =
+  override def part2(data: CafeteriaInput): EResult =
     freshIds(data).length.toRight
 
   override val tests: List[TestCase] = List(

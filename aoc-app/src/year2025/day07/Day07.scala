@@ -9,10 +9,6 @@ import scala.annotation.tailrec
 
 type Input = CharGrid
 
-given Parser[Input] = CharGrid.parser
-
-case class Beam(pos: Pos, dir: Dir)
-
 object Day07 extends Year2025Day[Input](7, "Laboratories"):
 
   private val cellOffsets: Map[Char, Seq[Dir]] = Map(
@@ -25,20 +21,17 @@ object Day07 extends Year2025Day[Input](7, "Laboratories"):
     val splitters = grid.allPosOf('^').toSet
     val start = grid.posOf('S').get
 
-    def step(beam: Beam): Beam =
-      beam.copy(pos = beam.pos.toDir(beam.dir, 2))
-
     @tailrec
-    def rec(beams: Set[Beam], count: Int = 0): Int =
-      if !beams.forall(beam => grid.contains(beam.pos)) then count
+    def rec(walkers: Set[Walker], count: Int = 0): Int =
+      if !walkers.forall(w => grid.contains(w.pos)) then count
       else
-        val stepBeams = beams.map(step)
-        val split = stepBeams.map(_.pos).intersect(splitters)
-        val splitBeams = split.flatMap: pos =>
-          Set(Beam(pos + Dir.E, Dir.S), Beam(pos + Dir.W, Dir.S))
-        rec(stepBeams.filterNot(beam => split.contains(beam.pos)) ++ splitBeams, count + split.size)
+        val stepped = walkers.map(_.forward(2))
+        val split = stepped.map(_.pos).intersect(splitters)
+        val afterSplit = split.flatMap: pos =>
+          Set(Walker(pos + Dir.E, Dir.S), Walker(pos + Dir.W, Dir.S))
+        rec(stepped.filterNot(w => split.contains(w.pos)) ++ afterSplit, count + split.size)
 
-    rec(Set(Beam(start, Dir.S)))
+    rec(Set(Walker(start, Dir.S)))
 
   def countTimelines(grid: CharGrid): Long =
     @tailrec

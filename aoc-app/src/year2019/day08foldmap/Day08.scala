@@ -12,15 +12,16 @@ val height = 6
 
 type ImageLayers = Vector[MapGrid[Char]]
 
-given Parser[ImageLayers] = _.trim.grouped(width * height)
-  .map(Grid.fromValues(width, height, _))
-  .map(MapGrid.fromGrid[Char](_))
-  .toVector.toRight
-
-//given Parser[ImageLayers] = _.trim.grouped(width * height).toVector
-//  .map(str => str.grouped(width).mkString("\n") |> MapGrid.fromString).toRight
-
 object Day08 extends Year2019Day[ImageLayers](8, "Space Image Format", "foldmap"):
+
+  override def parse(input: String): Parsed[ImageLayers] =
+    input.trim.grouped(width * height).map: layer =>
+      MapGrid.fromIterable(
+        layer.iterator.zipWithIndex.map((ch, i) => Pos(i % width, i / width) -> ch).toVector
+      )
+    .toVector
+    .toRight
+
 
   extension (layer: MapGrid[Char])
     def check: Int = layer.countA('1') * layer.countA('2')

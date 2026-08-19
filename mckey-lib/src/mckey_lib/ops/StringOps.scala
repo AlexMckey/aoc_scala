@@ -7,9 +7,9 @@ object StringOps:
     def asBlocks: Vector[String] =
       s.replace("\r\n", "\n").replace('\r', '\n').split("\n{2,}").filterNot(_.isEmpty).toVector
     def asStrs: Vector[String] = s.linesIterator.filterNot(_.isEmpty).toVector
-    @deprecated("Prefer Parser.ints / Parser.lines[Int] for fallible parsing", "mckey-lib")
+    @deprecated("Prefer Parse.ints / Parse.lines[Int] for fallible parsing", "mckey-lib")
     def asInts(sep: String = "\n"): Vector[Int] = s.split(java.util.regex.Pattern.quote(sep)).filterNot(_.isEmpty).map(_.toInt).toVector
-    @deprecated("Prefer Parser.longs / Parser.lines[Long] for fallible parsing", "mckey-lib")
+    @deprecated("Prefer Parse.longs / Parse.lines[Long] for fallible parsing", "mckey-lib")
     def asLongs(sep: String = "\n"): Vector[Long] = s.split(java.util.regex.Pattern.quote(sep)).filterNot(_.isEmpty).map(_.toLong).toVector
     def asWords(sep: String = " "): Vector[String] = s.split(java.util.regex.Pattern.quote(sep)).filterNot(_.isEmpty).toVector
     def toIntRadix(radix: Int): Int = Integer.parseInt(s, radix)

@@ -4,11 +4,14 @@ import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 import year2024.Year2024Day
 import year2024.day24.{Circuit, Day24, Gate, GateType}
-import year2024.day24.given
 
 type Input = Circuit
 
 object Day24Topology extends Year2024Day[Input](24, "Crossed Wires", "topology"):
+
+  override def parse(input: String): Parsed[Input] =
+    Day24.parse(input)
+    
   private def suspiciousOutputs(circuit: Circuit): String =
     val consumers = circuit.gates.valuesIterator
       .flatMap(gate => Iterator(gate.left -> gate, gate.right -> gate))

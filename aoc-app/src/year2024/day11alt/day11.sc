@@ -3,8 +3,6 @@ import mckey_lib.aoc.*
 
 type Input = List[Long]
 
-given Parser[Input] = Parser.longs
-
 object EvenDigitLong:
   def unapply(stone: Long): Option[(Long, Long)] =
     val digits = stone.toString
@@ -26,8 +24,8 @@ def countBlinkedStones(stones: List[Long], blinks: Int): Long =
 
   stones.map(stone => count(stone -> blinks)).sum
 
-val sample = summon[Parser[Input]].parse("125 17").toOption.get
-val oneBlink = summon[Parser[Input]].parse("0 1 10 99 999").toOption.get
+val sample = Parse.longs.parse("125 17").toOption.get
+val oneBlink = Parse.longs.parse("0 1 10 99 999").toOption.get
 
 assert(countBlinkedStones(sample, 6) == 22L)
 assert(countBlinkedStones(sample, 25) == 55312L)

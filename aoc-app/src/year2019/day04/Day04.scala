@@ -4,9 +4,8 @@ import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 import year2019.Year2019Day
 
-type Input = (from: Int, to: Int)
-
-given Parser[Input] = Parser.splitAs[Input]("-")
+@fmt("{from}-{to}")
+case class Input(from: Int, to: Int) derives Parse
 
 object Day04 extends Year2019Day[Input](4, "Secure Container"):
 

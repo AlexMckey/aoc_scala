@@ -3,9 +3,9 @@ package year2024.day17formula
 import mckey_lib.aoc.*
 import year2024.Year2024Day
 import year2024.day17.{Day17 as GenericDay17, Input}
-import year2024.day17.given
 
 object Day17 extends Year2024Day[Input](17, "Chronospatial Computer", "formula"):
+
   private def outputDigit(a: Long): Int =
     (((a & 7) ^ (a >> ((a & 7) ^ 3).toInt)) & 7).toInt
 

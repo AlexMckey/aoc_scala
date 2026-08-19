@@ -4,14 +4,11 @@ import year2024.Year2024Day
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 
-case class Rule(before: Int, after: Int)
-case class Input(rules: Set[Rule], updates: List[Vector[Int]])
+@fmt("{before}|{after}")
+case class Rule(before: Int, after: Int) derives Parse
 
-given Parser[Rule] = Parser.splitAs[Rule]("\\|")
-given Parser[Vector[Int]] = Parser.splitSeq[Int](",").map(_.toVector)
-given Parser[Set[Rule]] = Parser.lines[Rule].map(_.toSet)
-given Parser[List[Vector[Int]]] = Parser.lines[Vector[Int]]
-given Parser[Input] = Parser.blocksAs[Input]
+@fmt("{rules:nl}\n\n{updates:nl}")
+case class Input(rules: Set[Rule], updates: List[Vector[Int]]) derives Parse
 
 object Day05 extends Year2024Day[Input](5, "Print Queue", "ordering"):
 

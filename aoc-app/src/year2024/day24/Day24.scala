@@ -85,24 +85,15 @@ case class Circuit(inputs: Map[Wire, Int], gates: Map[Wire, Gate]):
       if fixed.expression(outputWire) == expectedSum(bit)
     yield Vector(first, second) -> fixed).nextOption()
 
-given Parser[Input] = input =>
-  Parser.blocks[String].parse(input).flatMap:
-    case initial :: gateLines :: Nil =>
-      val inputs = Parser.traverse(initial.linesIterator): line =>
-        line.split(": ", 2).toList match
-          case wire :: value :: Nil => value.toIntOption.map(wire -> _).toRight(ParserError(s"Invalid wire value: $line"))
-          case _                    => Left(ParserError(s"Invalid wire value: $line"))
-      val gates = Parser.traverse(gateLines.linesIterator): line =>
-        line.split(" ").toList match
-          case left :: operation :: right :: "->" :: output :: Nil =>
-            GateType.values.find(_.toString == operation)
-              .map(kind => output -> Gate(kind, left, right))
-              .toRight(ParserError(s"Invalid gate: $line"))
-          case _ => Left(ParserError(s"Invalid gate: $line"))
-      for initialValues <- inputs; gateValues <- gates yield Circuit(initialValues.toMap, gateValues.toMap)
-    case _ => Left(ParserError("Expected initial wires and gates"))
-
 object Day24 extends Year2024Day[Input](24, "Crossed Wires"):
+
+  override def parse(input: String): Parsed[Input] =
+    val Array(initial, gateLines) = input.split("\n\n")
+    Circuit(
+      initial.linesIterator.map { case s"$w: $v" => w -> v.toInt }.toMap,
+      gateLines.linesIterator.map { case s"$l $op $r -> $o" => o -> Gate(GateType.valueOf(op), l, r) }.toMap
+    ).toRight
+
   private val smallSample =
     """x00: 1
       |x01: 1

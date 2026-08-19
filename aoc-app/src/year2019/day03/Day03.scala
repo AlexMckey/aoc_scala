@@ -5,31 +5,30 @@ import mckey_lib.grids.*
 import mckey_lib.syntax.*
 import year2019.Year2019Day
 
-import scala.util.matching.Regex
+@fmt("{dir}{count}")
+case class Segment(dir: Dir, count: Int) derives Parse:
+  def move: (Dir, Int) = dir -> count
 
-type Move = (Dir, Int)
-type Wire = List[Move]
-type Input = (Wire, Wire)
+@fmt("{segments:,}")
+case class Wire(segments: List[Segment]) derives Parse:
+  def moves: List[(Dir, Int)] = segments.map(_.move)
 
-private val SegmentPattern: Regex = """([UDLR])(\d+)""".r
-
-given Parser[Move] = Parser.matchedAs[Move](SegmentPattern)
-given Parser[Wire] = Parser.splitSeq[Move](",")
-given Parser[Input] = Parser.linesAs[Input]
+@fmt("{a}\n{b}")
+case class Input(a: Wire, b: Wire) derives Parse
 
 object Day03 extends Year2019Day[Input](3, "Crossed Wires"):
 
   private def visitedSteps(wire: Wire): Map[Pos, Int] =
     Pos
-      .walk(Pos.Zero, wire)
+      .walk(Pos.Zero, wire.moves)
       .zipWithIndex
       .foldLeft(Map.empty[Pos, Int]):
         case (steps, (pos, zeroBasedStep)) =>
           steps.updatedWith(pos)(_.orElse(Some(zeroBasedStep + 1)))
 
   private def intersections(wires: Input): Map[Pos, Int] =
-    val firstWire = visitedSteps(wires._1)
-    val secondWire = visitedSteps(wires._2)
+    val firstWire = visitedSteps(wires.a)
+    val secondWire = visitedSteps(wires.b)
     firstWire.keySet.intersect(secondWire.keySet).map: pos =>
       pos -> (firstWire(pos) + secondWire(pos))
     .toMap
@@ -70,20 +69,3 @@ object Day03 extends Year2019Day[Input](3, "Crossed Wires"):
     Some(1064) -> Some(25676)
 
 @main def run(): Unit = Day03.runStandalone
-
-//Year 2019 Day 03: Crossed Wires
-//   === TEST: Official sample 1 ===
-// [V] Part 1: 6
-// [V] Part 2: 30
-//   === TEST: Official sample 2 ===
-// [V] Part 1: 159
-// [V] Part 2: 610
-//   === TEST: Official sample 3 ===
-// [V] Part 1: 135
-// [V] Part 2: 410
-//
-//=== Running on Real Data ===
-//Year 2019 Day 03: Crossed Wires
-//     Parse : [ 19.2ms |    1,34MB ]
-// [V] Part 1: [ 273.ms |   32,30MB ] -> 1064
-// [V] Part 2: [ 185.ms |   31,75MB ] -> 25676

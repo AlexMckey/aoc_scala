@@ -7,7 +7,7 @@ import mckey_lib.search.BinarySearch.binarySearch
 import mckey_lib.syntax.*
 import year2024.Year2024Day
 
-final case class Memory(bytes: List[Pos]):
+final case class Memory(bytes: List[Pos]) derives Parse:
   private val end = Pos(bytes.iterator.map(_.x).max, bytes.iterator.map(_.y).max)
   private val box = Box(Pos.Zero, end)
   private val initialBytes = if end == Pos(6, 6) then 12 else 1024
@@ -29,9 +29,8 @@ final case class Memory(bytes: List[Pos]):
 
 type Input = Memory
 
-given Parser[Input] = Parser.lines[Pos].map(Memory.apply)
-
 object Day18 extends Year2024Day[Input](18, "RAM Run"):
+
   private val sample =
     """5,4
       |4,2

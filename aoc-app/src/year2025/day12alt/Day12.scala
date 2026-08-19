@@ -9,17 +9,23 @@ type Shape = CharGrid
 case class Region(size: Pos, counts: List[Int])
 type Input = (shapes: List[Shape], regions: List[Region])
 
-given sizeP: Parser[Pos] = Parser.splitAs("x")
-given countShapesP: Parser[List[Int]] = Parser.ints
-given shapeP: Parser[Shape] = Parser.lines[String].map(lines => CharGrid.fromLines(lines.tail))
-given regionP: Parser[Region] = Parser.splitAs(": ")
-given inputP: Parser[Input] = Parser.blocks[String].flatMap: blocks =>
-  for
-    shapes  <- Parser.traverse(blocks.init)(shapeP.parse)
-    regions <- Parser.lines[Region].parse(blocks.last)
-  yield (shapes, regions)
+@fmt("{w}x{h}: {counts: }")
+case class RawRegion(w: Int, h: Int, counts: List[Int]) derives Parse
 
 object Day12 extends Year2025Day[Input](12, "Christmas Tree Farm", "alt"):
+
+  private def parseShape(block: String): Shape =
+    CharGrid.fromLines(block.linesIterator.filter(_.nonEmpty).toVector.tail)
+
+  override def parse(input: String): Parsed[Input] =
+    val blocks = input.split("\n\n").toList
+    (
+      blocks.init.map(parseShape),
+      blocks.last.linesIterator.filter(_.nonEmpty).map: line =>
+        val r = Parse.unsafe[RawRegion](line)
+        Region(Pos(r.w, r.h), r.counts)
+      .toList
+    ).toRight
 
   def canFit(shapes: List[Shape], size: Pos, counts: List[Int]): Boolean =
     val transformations = shapes.map: p =>

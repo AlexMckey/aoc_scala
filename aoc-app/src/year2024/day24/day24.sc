@@ -1,12 +1,11 @@
 import mckey_lib.aoc.*
 import year2024.day24.{Circuit, Day24}
-import year2024.day24.given
 
 val sample = """x00: 1
   |y00: 0
   |
   |x00 XOR y00 -> z00""".stripMargin
 
-val parsed = summon[Parser[Circuit]].parse(sample)
+val parsed = Day24.parse(sample)
 assert(parsed.map(Day24.part1) == Right(Right(1)))
-assert(summon[Parser[Circuit]].parse("bad input").isLeft)
+// Day24.parse assumes valid input; a malformed string throws rather than Left.

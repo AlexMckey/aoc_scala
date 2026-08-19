@@ -6,8 +6,6 @@ import year2024.Year2024Day
 
 type Input = List[Long]
 
-given Parser[Input] = Parser.longs
-
 object Day11 extends Year2024Day[Input](11, "Plutonian Pebbles"):
 
   private val sampleInput = "125 17"

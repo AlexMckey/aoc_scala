@@ -15,7 +15,7 @@ final case class Reindeer(score: Int, pos: Pos, dir: Dir, path: List[Pos]):
     Reindeer(score + 1000, pos, dir.rotR, path)
   )
 
-final case class Maze(grid: CharGrid):
+final case class Maze(grid: CharGrid) derives Parse:
   private val startPos = grid.posOf('S').get
   private val endPos = grid.posOf('E').get
 
@@ -39,9 +39,8 @@ final case class Maze(grid: CharGrid):
 
 type Input = Maze
 
-given Parser[Input] = summon[Parser[CharGrid]].map(Maze.apply)
-
 object Day16 extends Year2024Day[Input](16, "Reindeer Maze", "paths"):
+  
   private val sample =
     """###############
       |#.......#....E#

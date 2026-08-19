@@ -1,15 +1,6 @@
 import mckey_lib.aoc.*
 import mckey_lib.maths.*
-
-type FreshIdRange = (Long, Long)
-
-case class CafeteriaInput(freshIdRanges: List[FreshIdRange], ids: List[Long])
-
-given Parser[FreshIdRange] = Parser.splitAs[FreshIdRange]("-")
-
-given freshIdRangeLines: Parser[List[FreshIdRange]] = Parser.lines[FreshIdRange]
-given idLines: Parser[List[Long]] = Parser.lines[Long]
-given Parser[CafeteriaInput] = Parser.blocksAs[CafeteriaInput]
+import year2025.day05.{CafeteriaInput, FreshIdRange}
 
 val sample =
   """3-5
@@ -24,12 +15,11 @@ val sample =
     |17
     |32""".stripMargin
 
-val input = summon[Parser[CafeteriaInput]].parse(sample)
-  .fold(error => throw IllegalArgumentException(error.toString), identity)
+val input = Parse.unsafe[CafeteriaInput](sample)
 
-val freshIds = IntervalSet.fromRanges(input.freshIdRanges*)
+val freshIds = IntervalSet.fromRanges(input.freshIdRanges.map(r => r.from -> r.to)*)
 
 input.ids.map(freshIds.contains)
 input.ids.count(freshIds.contains)
 freshIds.size
-freshIds.lengthBig
+freshIds.length

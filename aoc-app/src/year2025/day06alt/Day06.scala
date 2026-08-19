@@ -7,21 +7,22 @@ import year2025.Year2025Day
 case class Problem(operation: Char, rows: List[String])
 type Input = List[Problem]
 
-given Parser[Input] = Parser.lines[String].map:
-  case Nil =>
-    Nil
-  case lines =>
-    val numberRows = lines.init
-    val operationRow = lines.last
-    val starts = operationRow.indices.filter(i => operationRow(i) == '+' || operationRow(i) == '*').toVector
-    val width = (operationRow +: numberRows).map(_.length).max
-    val problemRows =
-      numberRows
-        .map(_.padTo(width, ' ').slicesFrom(starts))
-        .transpose
-    starts.zip(problemRows).map((start, rows) => Problem(operationRow(start), rows)).toList
-
 object Day06 extends Year2025Day[Input](6, "Trash Compactor", "opcol"):
+
+  override def parse(input: String): Parsed[Input] =
+    Parse.lines(using Parse.whole(s => Right(s))).parse(input).map:
+      case Nil =>
+        Nil
+      case lines =>
+        val numberRows = lines.init
+        val operationRow = lines.last
+        val starts = operationRow.indices.filter(i => operationRow(i) == '+' || operationRow(i) == '*').toVector
+        val width = (operationRow +: numberRows).map(_.length).max
+        val problemRows =
+          numberRows
+            .map(_.padTo(width, ' ').slicesFrom(starts))
+            .transpose
+        starts.zip(problemRows).map((start, rows) => Problem(operationRow(start), rows)).toList
 
   private def calculate(operation: Char, numbers: Iterable[Long]): Long =
     operation match

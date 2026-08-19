@@ -4,8 +4,6 @@ import year2026.Year2026Day
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 
-given Parser[List[Int]] = Parser.ints
-
 object Day00 extends Year2026Day[List[Int]](0, "Sample"):
   override val tests: List[TestCase] = List(
     TestCase("Test1", "1,2,3,4,5,6,7,8,9", Some(45) -> Some(362880)),

@@ -7,8 +7,6 @@ import year2019.intcode.{IntcodeComputer, Program}
 
 type Input = Program
 
-given Parser[Input] = Parser.longs.map(_.toVector)
-
 object Day05 extends Year2019Day[Input](5, "Sunny with a Chance of Asteroids"):
 
   private def diagnosticCode(program: Input, input: Long): EResult =

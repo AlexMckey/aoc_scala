@@ -1,19 +1,17 @@
 package year2024.day14
 
 import year2024.Year2024Day
-import mckey_lib.aoc_sol.{EResult, ExpectedResult, TestCase}
-import mckey_lib.geometry.grid.Pos
-import mckey_lib.collection.IterableOps.groupCount
-import mckey_lib.geometry.grid.{Dir, Dirs}
-import mckey_lib.ops.EitherOps.toRight
-import mckey_lib.parser.Parser
+import mckey_lib.aoc.*
+import mckey_lib.grids.*
+import mckey_lib.syntax.*
 
-case class Robot(p: Pos, v: Pos)
+@fmt("p={p} v={v}")
+case class Robot(p: Pos, v: Pos) derives Parse
 
-type Input = List[Robot]
-
-given Parser[Robot] = Parser.matchedAs[Robot]("""p=(-?\d+,-?\d+) v=(-?\d+,-?\d+)""".r)
-given parser: Parser[Input] = Parser.lines[Robot]
+//type Input = List[Robot]
+//given Parse[Input] = summon[Parse[Robot]].lines
+@fmt("{robots:\n}")
+case class Input(robots: List[Robot]) derives Parse
 
 object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):
 
@@ -21,7 +19,7 @@ object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):
   private val SampleRoom = Pos(11, 7)
 
   private def detectRoom(robots: Input): Pos =
-    if robots.exists(_.p.x >= 11) then RealRoom else SampleRoom
+    if robots.robots.exists(_.p.x >= 11) then RealRoom else SampleRoom
 
   private def quadrantOf(p: Pos, center: Pos): Dir = Dir(p - center)
 
@@ -36,12 +34,12 @@ object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):
 
   override def part1(robots: Input): EResult =
     val room = detectRoom(robots)
-    val moved = robots.map(r => Robot((r.p + r.v * 100) %% room, r.v))
+    val moved = robots.robots.map(r => Robot((r.p + r.v * 100) %% room, r.v))
     safetyFactor(moved, room).toRight
 
   override def part2(robots: Input): EResult =
     val room = detectRoom(robots)
-    val rvs = robots.map(r => r.p -> r.v)
+    val rvs = robots.robots.map(r => r.p -> r.v)
     val found =
       Iterator.range(1, room.x * room.y + 1).find: t =>
         val seen = collection.mutable.Set.empty[Pos]

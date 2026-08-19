@@ -6,10 +6,8 @@ import mckey_lib.syntax.*
 
 type Input = List[Int]
 
-given rotation: Parser[Int] = s =>
-  (s.tail.toInt * (if s.head == 'L' then -1 else 1)).toRight
-
-given parser: Parser[Input] = Parser.lines
+given rotation: Parse[Int] = Parse.total: s =>
+  s.tail.toInt * (if s.head == 'L' then -1 else 1)
 
 object Day01 extends Year2025Day[Input](1, "Secret Entrance"):
 

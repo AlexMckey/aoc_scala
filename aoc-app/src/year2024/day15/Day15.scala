@@ -8,7 +8,8 @@ import mckey_lib.grids.given
 
 import scala.collection.mutable
 
-case class Input(maze: CharGrid, moves: Array[Char]):
+@fmt("{maze}\n\n{path:glued}")
+case class Input(maze: CharGrid, path: Array[Dir]) derives Parse:
   def expandedMaze: Input =
     val expanded = CharGrid.fromString(maze.map {
       case '@' => "@."
@@ -16,10 +17,7 @@ case class Input(maze: CharGrid, moves: Array[Char]):
       case 'O' => "[]"
       case '#' => "##"
     }.mkString())
-    Input(expanded, moves)
-
-given Parser[Array[Char]] = s => Right(s.filterNot(_.isWhitespace).toCharArray)
-given parser: Parser[Input] = Parser.blocksAs[Input]
+    Input(expanded, path)
 
 object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
 
@@ -60,13 +58,12 @@ object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
   private val BoxE = Pos(1, 0)
   private val BoxW = Pos(-1, 0)
 
-  private def runSimple(maze: CharGrid, moves: Array[Char]): Long =
+  private def runSimple(maze: CharGrid, moves: Array[Dir]): Long =
     val walls = maze.iterator.collect { case (p, '#') => p }.toSet
     val boxes = mutable.Set.from(maze.iterator.collect { case (p, 'O') => p })
     var robot = maze.posOf('@').get
 
-    for move <- moves do
-      val d = Dir.fromChar(move)
+    for d <- moves do
       val target = robot + d
       if !walls(target) then
         if !boxes(target) then robot = target
@@ -79,13 +76,12 @@ object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
 
     boxes.iterator.map(p => p.y.toLong * 100 + p.x).sum
 
-  private def runExtended(maze: CharGrid, moves: Array[Char]): Long =
+  private def runExtended(maze: CharGrid, moves: Array[Dir]): Long =
     val walls = maze.iterator.collect { case (p, '#') => p }.toSet
     val boxes = mutable.Set.from(maze.iterator.collect { case (p, '[') => p })
     var robot = maze.posOf('@').get
 
-    for move <- moves do
-      val d = Dir.fromChar(move)
+    for d <- moves do
       val affected = mutable.Set.empty[Pos]
       val queue = mutable.ArrayDeque(robot + d)
       var blocked = false
@@ -106,8 +102,8 @@ object Day15 extends Year2024Day[Input](15, "Warehouse Woes"):
 
     boxes.iterator.map(p => p.y.toLong * 100 + p.x).sum
 
-  override def part1(i: Input): EResult = runSimple(i.maze, i.moves).toRight
-  override def part2(i: Input): EResult = runExtended(i.expandedMaze.maze, i.moves).toRight
+  override def part1(i: Input): EResult = runSimple(i.maze, i.path).toRight
+  override def part2(i: Input): EResult = runExtended(i.expandedMaze.maze, i.path).toRight
 
   override val tests: List[TestCase] = List(
     TestCase("Sample", largeSample, Some(10092L) -> Some(9021L)),

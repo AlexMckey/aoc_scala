@@ -7,9 +7,6 @@ import mckey_lib.syntax.*
 type Report = List[Int]
 type Input = List[Report]
 
-given reportParser: Parser[Report] = Parser.splitSeq[Int]("""\s+""")
-given parser: Parser[Input] = Parser.nonEmptyLines
-
 object Day02 extends Year2024Day[Input](2, "Red-Nosed Reports"):
 
   private def deltas(report: Report): Iterable[Int] =

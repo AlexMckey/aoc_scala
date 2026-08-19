@@ -21,8 +21,8 @@ import year2019.day11.Day11
 val YEAR = 2019
 
 abstract class Year2019Day[Input](day: Int, title: String = "", alt: String = "")
-                                 (using override val parser: Parser[Input])
-  extends AoCSol[Input]:
+    (using AutoParse[Input])
+    extends AoCSol[Input]:
   val id: SolId = SolId(YEAR, day, title, alt)
 
 object Year2019 extends YearRunner(YEAR, summon[Config]):

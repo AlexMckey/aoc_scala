@@ -4,25 +4,27 @@ import year2025.Year2025Day
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 
-import scala.collection.immutable.NumericRange
+/** One gift-ID range: `11-22`. */
+@fmt("{from}-{to}")
+case class IdRange(from: Long, to: Long) derives Parse:
+  def contains(id: Long): Boolean = id >= from && id <= to
 
-type DataType = List[NumericRange.Inclusive[Long]]
-given idr: Parser[NumericRange.Inclusive[Long]] = Parser.splitAs[(Long, Long)]("-").map(_.to(_))
-given given_read: Parser[DataType] = Parser.splitSeq(",")
+  def leftHalf: Long =
+    val s = from.toString
+    val ls = s.substring(0, s.length / 2)
+    ls.toLongOption.getOrElse(0L)
 
-object Day02 extends Year2025Day[DataType](2, "Gift Shop"):
+  def takePart1InvalidIds: Iterator[Long] =
+    Iterator
+      .iterate(leftHalf)(_ + 1)
+      .map(num => s"$num$num".toLong)
+      .takeWhile(_ <= to)
+      .filter(_ >= from)
 
-  extension (r: NumericRange[Long])
-    def leftHalf: Long =
-      val s = r.start.toString
-      val ls = s.substring(0, s.length / 2)
-      ls.toLongOption.getOrElse(0L)
+@fmt("{ranges:,}")
+case class Input(ranges: List[IdRange]) derives Parse
 
-    def takePart1InvalidIds: Iterator[Long] =
-      Iterator.iterate(leftHalf)(_ + 1)
-        .map(num => s"$num$num".toLong)
-        .takeWhile(_ <= r.end)
-        .filter(_ >= r.start)
+object Day02 extends Year2025Day[Input](2, "Gift Shop"):
 
   def genAllInvalidIds(maxLen: Int = 10): IndexedSeq[Long] =
     for
@@ -34,15 +36,19 @@ object Day02 extends Year2025Day[DataType](2, "Gift Shop"):
     yield s.toLong
 
   val allInvalidIds: Seq[Long] = genAllInvalidIds().distinct
-  
-  override def part1(ranges: DataType): EResult =
-    ranges.flatMap(_.takePart1InvalidIds).sum.toRight
 
-  override def part2(ranges: DataType): EResult =
-    allInvalidIds.filter(id => ranges.exists(_.contains(id))).sum.toRight
+  override def part1(data: Input): EResult =
+    data.ranges.flatMap(_.takePart1InvalidIds).sum.toRight
+
+  override def part2(data: Input): EResult =
+    allInvalidIds.filter(id => data.ranges.exists(_.contains(id))).sum.toRight
 
   override val tests: List[TestCase] = List(
-    TestCase("Test1", "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124", Some(1227775554L) -> Some(4174379265L))
+    TestCase(
+      "Test1",
+      "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124",
+      Some(1227775554L) -> Some(4174379265L)
+    )
   )
 
   override val expected: ExpectedResult = Some(30323879646L) -> Some(43872163557L)
@@ -50,7 +56,7 @@ object Day02 extends Year2025Day[DataType](2, "Gift Shop"):
 @main def run(): Unit = Day02.runStandalone
 
 //Year 2025 Day 02: Gift Shop
-//   === TEST: Test1 ===   
+//   === TEST: Test1 ===
 // [V] Part 1: 1227775554
 // [V] Part 2: 4174379265
 //

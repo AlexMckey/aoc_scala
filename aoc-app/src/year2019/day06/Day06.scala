@@ -5,28 +5,29 @@ import mckey_lib.algo.*
 import mckey_lib.syntax.*
 import year2019.Year2019Day
 
-type Orbit = (String, String)
-type Input = List[Orbit]
+@fmt("{parent}){child}")
+case class Orbit(parent: Word, child: Word) derives Parse
 
-given Parser[Orbit] = Parser.splitAs[Orbit]("\\)")
-given Parser[Input] = Parser.lines
+type Input = List[Orbit]
 
 object Day06 extends Year2019Day[Input](6, "Universal Orbit Map"):
 
   private def totalOrbits(orbits: Input): Int =
-    val children = orbits.groupMap(_._1)(_._2)
+    val children = orbits.groupMap(_.parent.value)(_.child.value)
     val next: Neighbors[String] = children.getOrElse(_, Nil)
     BFS("COM", next).traverse.values.sum
 
   private def transferPath(orbits: Input): Option[Int] =
     val graph =
       orbits.foldLeft(Map.empty[String, List[String]].withDefaultValue(Nil)):
-        case (acc, (parent, child)) =>
+        case (acc, Orbit(parent, child)) =>
+          val p = parent.value
+          val c = child.value
           acc
-            .updated(parent, child :: acc(parent))
-            .updated(child, parent :: acc(child))
+            .updated(p, c :: acc(p))
+            .updated(c, p :: acc(c))
 
-    val parents = orbits.map(_.swap).toMap
+    val parents = orbits.map(o => o.child.value -> o.parent.value).toMap
     val next: Neighbors[String] = graph.getOrElse(_, Nil)
     for
       start <- parents.get("YOU")

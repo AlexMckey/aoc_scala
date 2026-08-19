@@ -8,12 +8,17 @@ case class KeyLock(isLock: Boolean, pins: List[Int]):
   def fits(other: KeyLock): Boolean =
     isLock != other.isLock && pins.zip(other.pins).forall((a, b) => a + b <= 5)
 
-given Parser[KeyLock] = Parser.lines[String].map: lines =>
-  KeyLock(lines.head.head == '#', lines.transpose.map(_.count(_ == '#') - 1))
+type Input = List[KeyLock]
 
-given Parser[List[KeyLock]] = Parser.blocks[KeyLock]
+object Day25 extends Year2024Day[Input](25, "Code Chronicle"):
 
-object Day25 extends Year2024Day[List[KeyLock]](25, "Code Chronicle"):
+  override def parse(input: String): Parsed[Input] =
+    input.split("\n\n").iterator.map: block =>
+      val lines = block.linesIterator.toList
+      KeyLock(lines.head.head == '#', lines.transpose.map(_.count(_ == '#') - 1))
+    .toList
+    .toRight
+
   private val sample = """#####
     |.####
     |.####
@@ -54,11 +59,11 @@ object Day25 extends Year2024Day[List[KeyLock]](25, "Code Chronicle"):
     |#.#.#
     |#####""".stripMargin
 
-  override def part1(keyLocks: List[KeyLock]): EResult =
+  override def part1(keyLocks: Input): EResult =
     val (locks, keys) = keyLocks.partition(_.isLock)
     (for lock <- locks; key <- keys yield lock.fits(key)).count(identity).toRight
 
-  override def part2(keyLocks: List[KeyLock]): EResult =
+  override def part2(keyLocks: Input): EResult =
     "Congratulation!!!".toRight
 
   override val tests: List[TestCase] = List(

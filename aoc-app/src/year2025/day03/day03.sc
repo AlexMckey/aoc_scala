@@ -1,17 +1,14 @@
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
-import Parser.{*, given}
 
 import scala.annotation.tailrec
 
 type Bank = Array[Int]
 type DataType = List[Bank]
-given Parser[Bank] = _.map(_.asDigit).toArray.toRight//.toList
-given given_read: Parser[DataType] = Parser.lines
 
 val s = "987654321111111\n811111111111119\n234234234234278\n818181911112111"
 
-val bs = given_read.parse(s).getOrElse(List.empty[Bank])
+val bs = Parse.unsafe[List[Digits]](s).map(_.value.toArray)
 
 val b = bs(3)
 val m1 = b.zipWithIndex.dropRight(1).maxBy(_._1)

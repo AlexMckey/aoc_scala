@@ -1,12 +1,9 @@
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
-import Parser.{*, given}
 
 val s = "L68\nL30\nR48\nL5\nR60\nL55\nL1\nL99\nR14\nL82"
 
-given pl: Parser[List[String]] = Parser.lines
-
-val cmds = pl.parse(s).getOrElse(List.empty)
+val cmds = Parse.unsafe[List[Word]](s).map(_.value)
 
 cmds
 

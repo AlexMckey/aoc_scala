@@ -1,4 +1,5 @@
-import year2024.day23.{Day23, LAN}
+import year2024.day23.{Day23, Edge, LAN}
+import mckey_lib.parser.Word
 
 val sample = """kh-tc
   |qp-kh
@@ -33,6 +34,6 @@ val sample = """kh-tc
   |tb-vc
   |td-yn""".stripMargin
 
-val lan = LAN(sample.linesIterator.map(_.split("-")).map { case Array(a, b) => a -> b }.toList)
+val lan = LAN(sample.linesIterator.map(_.split("-")).map { case Array(a, b) => Edge(Word(a), Word(b)) }.toList)
 assert(Day23.part1(lan) == Right(7))
 assert(Day23.part2(lan) == Right("co,de,ka,ta"))

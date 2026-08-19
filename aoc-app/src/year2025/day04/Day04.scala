@@ -9,8 +9,6 @@ import scala.annotation.tailrec
 
 type Input = CharGrid
 
-given Parser[Input] = CharGrid.parser
-
 object Day04 extends Year2025Day[Input](4, "Printing Department"):
 
   private def paperNeighborCount(papers: Set[Pos])(pos: Pos): Int =

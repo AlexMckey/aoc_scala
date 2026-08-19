@@ -7,16 +7,15 @@ import year2019.Year2019Day
 
 import scala.annotation.tailrec
 
-type Orbit = (String, String)
-type Input = List[Orbit]
+@fmt("{parent}){child}")
+case class Orbit(parent: Word, child: Word) derives Parse
 
-given Parser[Orbit] = Parser.splitAs[Orbit]("\\)")
-given Parser[Input] = Parser.lines
+type Input = List[Orbit]
 
 object Day06 extends Year2019Day[Input](6, "Universal Orbit Map", "parents"):
 
   private def parentMap(orbits: Input): Map[String, String] =
-    orbits.map(_.swap).toMap
+    orbits.map(o => o.child.value -> o.parent.value).toMap
 
   private def totalOrbits(orbits: Input): Int =
     val parents = parentMap(orbits)

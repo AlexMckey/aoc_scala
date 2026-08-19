@@ -4,12 +4,13 @@ import mckey_lib.aoc.*
 import mckey_lib.syntax.*
 import year2024.Year2024Day
 
-type Edge = (String, String)
+@fmt("{a}-{b}")
+case class Edge(a: Word, b: Word) derives Parse
 
-case class LAN(edges: List[Edge]):
+case class LAN(edges: List[Edge]) derives Parse:
   lazy val adjacency: Map[String, Set[String]] =
     edges
-      .flatMap((from, to) => List(from -> to, to -> from))
+      .flatMap(e => List(e.a.value -> e.b.value, e.b.value -> e.a.value))
       .groupMap(_._1)(_._2)
       .view
       .mapValues(_.toSet)
@@ -46,10 +47,8 @@ case class LAN(edges: List[Edge]):
     search(Set.empty, adjacency.keySet, Set.empty)
     best
 
-given Parser[Edge] = Parser.splitAs[Edge]("-")
-given Parser[LAN] = Parser.nonEmptyLines[Edge].map(LAN.apply)
-
 object Day23 extends Year2024Day[LAN](23, "LAN Party"):
+
   private val sample =
     """kh-tc
       |qp-kh

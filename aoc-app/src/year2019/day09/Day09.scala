@@ -5,8 +5,6 @@ import mckey_lib.syntax.*
 import year2019.Year2019Day
 import year2019.intcode.{IntcodeComputer, Program}
 
-given Parser[Program] = Parser.longs.map(_.toVector)
-
 object Day09 extends Year2019Day[Program](9, "Sensor Boost"):
 
   private def boostCode(program: Program, input: Long): Long =

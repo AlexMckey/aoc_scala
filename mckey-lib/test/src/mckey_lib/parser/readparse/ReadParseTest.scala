@@ -1,7 +1,8 @@
-package mckey_lib.parser
+package mckey_lib.parser.readparse
+
 import utest.*
 
-object ParserTest extends TestSuite:
+object ReadParseTest extends TestSuite:
   private case class Point(x: Int, y: Int)
   private case class BlockInput(numbers: List[Int], label: String)
   private case class MaybeName(name: String, count: Int)
@@ -310,4 +311,4 @@ object ParserTest extends TestSuite:
       assert(parsed == Right(List(1234567890123L, -5L, 42L)))
     }
   }
-end ParserTest
+end ReadParseTest

@@ -15,23 +15,22 @@ case class Segment(from: Int, len: Int, id: Int = -1):
 
 type Input = (free: List[Segment], files: List[Segment])
 
-given Parser[Input] = input =>
-  val segments =
-    input.trim
-      .map(_.asDigit)
-      .zipWithIndex
-      .foldLeft(List.empty[Segment] -> 0):
-        case ((acc, pos), (len, idx)) =>
-          val segment =
-            if idx % 2 == 0 then Segment(pos, len, idx / 2)
-            else Segment(pos, len)
-          (segment +: acc) -> (pos + len)
-      ._1
-
-  val (free, files) = segments.partition(_.isFree)
-  (free.reverse, files).toRight
-
 object Day09 extends Year2024Day[Input](9, "Disk Fragmenter", "segments"):
+
+  override def parse(input: String): Parsed[Input] =
+    val segments =
+      input.trim
+        .map(_.asDigit)
+        .zipWithIndex
+        .foldLeft(List.empty[Segment] -> 0):
+          case ((acc, pos), (len, idx)) =>
+            val segment =
+              if idx % 2 == 0 then Segment(pos, len, idx / 2)
+              else Segment(pos, len)
+            (segment +: acc) -> (pos + len)
+        ._1
+    val (free, files) = segments.partition(_.isFree)
+    (free.reverse, files).toRight
 
   private val sampleInput = "2333133121414131402"
 

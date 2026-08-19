@@ -4,6 +4,7 @@ package object aoc:
   export mckey_lib.aoc_sol.{
     AOCError,
     AoCSol,
+    AutoParse,
     Day,
     EResult,
     ExpEmpty,
@@ -16,5 +17,17 @@ package object aoc:
     toEResult
   }
   export mckey_lib.aoc_sol.input.{Config, defaultConfig}
-  export mckey_lib.parser.{Parsed, Parser, ParserError}
-  export mckey_lib.parser.Parser.given
+  export mckey_lib.parser.{
+    Bits,
+    Digits,
+    Line,
+    Parse,
+    ParseError,
+    Parsed,
+    Rest,
+    Word,
+    fmt
+  }
+  export mckey_lib.parser.Parse.given
+  export mckey_lib.geometry.grid.Pos.given
+  export mckey_lib.geometry.grid.Pos3D.given

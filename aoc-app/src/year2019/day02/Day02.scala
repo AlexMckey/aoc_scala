@@ -5,9 +5,6 @@ import year2019.Year2019Day
 
 type Input = Array[Int]
 
-//given Parser[Input] = Parser.splitSeq[Int](",").map(_.toArray)
-given Parser[Input] = Parser.ints.map(_.toArray)
-
 object Day02 extends Year2019Day[Input](2, "1202 Program Alarm"):
 
   private val Goal = 19690720
