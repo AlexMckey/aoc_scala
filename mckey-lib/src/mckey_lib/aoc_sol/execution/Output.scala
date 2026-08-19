@@ -56,10 +56,21 @@ object Output:
     s"$yearPrefix$day$alt: $BLUE$BOLD$titleText$RESET"
 
   private def plainResult(part: PartResult): String =
-    part.result.getOrElse("").toString
+    part.result match
+      case Right(value) => value.toString
+      case Left(error)  => errorMessage(error)
+
+  private def errorMessage(error: AOCError): String =
+    error match
+      case AOCError.Unsolved(msg)      => msg
+      case AOCError.ParseError(msg)    => msg
+      case AOCError.RuntimeError(msg)  => msg
+      case AOCError.DataLoadError(msg) => msg
 
   private def formatResult(part: PartResult, color: String = GREEN): String =
-    s"$color$BOLD${plainResult(part)}$RESET"
+    val text = plainResult(part)
+    if part.result.isLeft then s"$RED$BOLD$text$RESET"
+    else s"$color$BOLD$text$RESET"
 
   private def formatStatusMark(parts: PartResult*): String =
     val statuses = parts.map(_.status)
@@ -179,7 +190,9 @@ object Output:
     println()
 
   private def formatTableResult(part: PartResult): String =
-    s"$GREEN$BOLD${plainResult(part).take(12)}$RESET"
+    val text = plainResult(part).take(12)
+    if part.result.isLeft then s"$RED$BOLD$text$RESET"
+    else s"$GREEN$BOLD$text$RESET"
 
   private def formatPlainTime(timeNanos: Long): String =
     val ms = timeNanos.toDouble / 1000000
