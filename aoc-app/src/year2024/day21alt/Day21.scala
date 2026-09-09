@@ -7,7 +7,7 @@ import mckey_lib.syntax.*
 import mckey_lib.memo.{Cache, Memo}
 import year2024.Year2024Day
 
-type Input = List[String]
+type Input = List[Line]
 
 object Day21 extends Year2024Day[Input](21, "Keypad Conundrum", "dfs-paths"):
 
@@ -56,7 +56,8 @@ object Day21 extends Year2024Day[Input](21, "Keypad Conundrum", "dfs-paths"):
   private def complexity(code: String, robots: Int): Long =
     codeLength(robots + 1, code.toList) * code.init.toLong
 
-  private def solve(codes: Input, robots: Int): Long = codes.iterator.map(complexity(_, robots)).sum
+  private def solve(codes: Input, robots: Int): Long =
+    codes.iterator.map(line => complexity(line.value, robots)).sum
 
   override def part1(codes: Input): EResult = solve(codes, 2).toRight
   override def part2(codes: Input): EResult = solve(codes, 25).toRight

@@ -10,7 +10,7 @@ import year2025.Year2025Day
 case class FreshIdRange(from: Long, to: Long) derives Parse
 
 /** Two blank-line blocks: ranges, then IDs. */
-@fmt("{freshIdRanges}\n\n{ids}")
+@fmt("{freshIdRanges:line}\n\n{ids:line}")
 case class CafeteriaInput(freshIdRanges: List[FreshIdRange], ids: List[Long]) derives Parse
 
 object Day05 extends Year2025Day[CafeteriaInput](5, "Cafeteria"):

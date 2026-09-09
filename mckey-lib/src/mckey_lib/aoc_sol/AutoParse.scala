@@ -7,7 +7,8 @@ import mckey_lib.parser.{Parse, ParseError, Parsed}
   * If `Parse[A]` is in scope, it is used. Otherwise [[missing]] is selected and
   * the solution must provide `given Parse[A]` or override `parse`. The missing
   * fallback is a runtime `ParseError`, not a compile error — a forgotten
-  * `derives Parse` only shows up when the day is executed.
+  * `derives Parse` or `List[String]` instead of `List[Line]` only shows up when
+  * the day is executed.
   */
 trait AutoParse[A]:
   def parse(input: String): Parsed[A]
@@ -17,7 +18,7 @@ trait AutoParseLowPriority:
     def parse(input: String): Parsed[A] =
       Left(
         ParseError(
-          "No Parse instance for this type; provide given Parse[A] (use Parse.total for valid puzzle input)"
+          "No Parse instance for this type. Provide given Parse[A], override parse, or pick a parseable type — List[Line] not List[String] (there is no Parse[String])."
         )
       )
 

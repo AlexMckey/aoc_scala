@@ -26,7 +26,7 @@ object SolutionExecutionTest extends TestSuite:
     test("toEResult converts ParseError to AOCError.ParseError"):
       val parsed: Parsed[Int] = Left(ParseError("bad input").inField("line[0]"))
 
-      assert(parsed.toEResult == Left(AOCError.ParseError("parse error at 1:1 (line[0]): bad input")))
+      assert(parsed.toEResult == Left(AOCError.ParseError("parse error (line[0]): bad input")))
 
     test("run uses automatic Parse[Int] and solution expectations"):
       val result = SampleSolution.run("42")
@@ -69,6 +69,11 @@ object SolutionExecutionTest extends TestSuite:
       assert(result.res1.result.isLeft)
       assert(result.res2.result.isLeft)
       assert(partCalls == 0)
+
+    test("AutoParse.missing hints at List[Line] instead of List[String]"):
+      val err = summon[AutoParse[List[String]]].parse("a\nb").swap.toOption.get
+      assert(err.message.contains("List[Line]"))
+      assert(err.message.contains("Parse[String]"))
 
     test("override parse is used instead of automatic Parse"):
       val solution = new AoCSol[List[Int]]:

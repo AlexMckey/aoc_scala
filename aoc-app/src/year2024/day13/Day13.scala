@@ -9,7 +9,7 @@ import mckey_lib.syntax.*
   |Button A: X+{a_x}, Y+{a_y}
   |Button B: X+{b_x}, Y+{b_y}
   |Prize: X={p_x}, Y={p_y}
-""")
+""", margin = true)
 case class ClawMachine(a_x: Int, a_y: Int, b_x: Int, b_y: Int, p_x: Int, p_y: Int) derives Parse:
   def a: Pos = Pos(a_x, a_y)
   def b: Pos = Pos(b_x, b_y)
@@ -23,7 +23,7 @@ case class ClawMachine(a_x: Int, a_y: Int, b_x: Int, b_y: Int, p_x: Int, p_y: In
     Option.when(bd != 0 && bn % bd == 0 && ad != 0 && an % ad == 0)(an / ad -> bn / bd)
       .filter((a, b) => a >= 0 && b >= 0 && a <= maxPresses && b <= maxPresses)
 
-@fmt("{machines:\n\n}")
+@fmt("{machines:blocks}")
 case class Input(machines: List[ClawMachine]) derives Parse
 
 object Day13 extends Year2024Day[Input](13, "Claw Contraption"):

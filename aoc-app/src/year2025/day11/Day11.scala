@@ -8,7 +8,7 @@ import year2025.Year2025Day
 type Device = String
 type Input = Map[Device, List[Device]]
 
-@fmt("{src}: {dst: }")
+@fmt("{src}: {dst:hws}")
 case class Link(src: Word, dst: List[Word]) derives Parse
 
 object Day11 extends Year2025Day[Input](11, "Reactor"):

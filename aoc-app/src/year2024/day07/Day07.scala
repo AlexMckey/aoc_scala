@@ -10,7 +10,7 @@ type Input = List[Equation]
 val simpleOps: List[Operation] = List(_ + _, _ * _)
 val concat: Operation = (a, b) => s"$a$b".toLong
 
-@fmt("{res}: {args: }")
+@fmt("{res}: {args:hws}")
 case class Equation(res: Long, args: List[Long]) derives Parse:
   def check(ops: List[Operation]): Boolean =
     def rec(acc: Long, remaining: List[Long]): Boolean =

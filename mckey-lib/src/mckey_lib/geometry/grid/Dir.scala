@@ -1,7 +1,7 @@
 package mckey_lib.geometry.grid
 
 import mckey_lib.ops.IntOps.%%
-import mckey_lib.parser.{Cursor, Parse, ParseError}
+import mckey_lib.parser.{Cursor, Parse, ParseError, SelfDelimited}
 
 /** Normalized 2D direction backed by a Pos with coordinates in -1..1.
   * Direction rotations use grid coordinates by default, where y grows downward.
@@ -56,25 +56,19 @@ object Dir:
   def fromChar(c: Char): Dir = fromCharOption(c).getOrElse:
       throw IllegalArgumentException(s"Unknown direction char: '$c'")
 
-  /** One cardinal character: N/U/^, S/D/v, E/R/> or W/L/<. Consumes only that character. */
+  /** One cardinal character: N/U/^, S/D/v, E/R/> or W/L/<. Starts at the current character. */
   given dirParse: Parse[Dir] with
     def parseFrom(c: Cursor): Either[ParseError, Dir] =
-      val mark = c.absolutePos
-      c.skipHSpace()
-      if c.isEmpty then
-        val e = c.error("expected direction")
-        c.restore(mark)
-        Left(e)
+      if c.isEmpty then Left(c.error("expected direction"))
       else
-        val ch = c.charAt(0)
-        fromCharOption(ch) match
+        fromCharOption(c.charAt(0)) match
           case Some(dir) =>
             c.advance(1)
             Right(dir)
           case None =>
-            val e = c.error(s"expected direction, got '$ch'")
-            c.restore(mark)
-            Left(e)
+            Left(c.error(s"expected direction, got '${c.charAt(0)}'"))
+
+  given SelfDelimited[Dir] = SelfDelimited.instance
 
   extension (c: Char)
     /** Cardinal grid direction: N/U/^, S/D/v, E/R/>, W/L/<. */

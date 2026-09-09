@@ -1,5 +1,6 @@
 package mckey_lib.parser
 
+import scala.annotation.targetName
 import scala.reflect.ClassTag
 import scala.util.matching.Regex
 
@@ -14,14 +15,14 @@ type Parsed[A] = Either[ParseError, A]
   * |-------|-----|------|
   * | **1** | type-driven givens + separator ladder | `List[Int]`, `List[(Int,Int)]`, … |
   * | **2** | `@fmt` + `derives Parse` | expands into Layer 3 |
-  * | **3** | combinators on [[Parse]] | `sepBy`, `lines`, `blocks`, `many`, `opt` |
+  * | **3** | combinators on [[Parse]] | `sepBy`, `lines`, `blocks`, `many`, `.opt`, `.attempt` |
   * | **4** | domain givens next to the type | `Dir`, `Pos`, `Grid[Char]` |
   */
 trait Parse[A]:
   self =>
   def parseFrom(c: Cursor): Either[ParseError, A]
 
-  /** Parse a complete fragment (trailing whitespace allowed). */
+  /** Parse a complete fragment. Trailing newlines are allowed; other leftover is an error. */
   def parse(input: String): Parsed[A] =
     val c = Cursor(input)
     for
@@ -29,21 +30,77 @@ trait Parse[A]:
       _ <- c.expectEnd()
     yield v
 
+  /** Parse a complete fragment of newline-normalized input.
+    *
+    * Nothing may remain in the cursor window after the parser runs. Combinators
+    * that already consumed trailing LFs as terminators still succeed. This is
+    * not a byte-for-byte check of the original string.
+    */
+  def parseExact(input: String): Parsed[A] =
+    val c = Cursor(input)
+    for
+      v <- parseFrom(c)
+      _ <- c.expectEndExact()
+    yield v
+
   def map[B](f: A => B): Parse[B] =
     c => self.parseFrom(c).map(f)
 
+  /** Convert a successful value. A detached [[ParseError]] is attached to the
+    * start of this token; an already positioned error is kept as-is.
+    */
   def emap[B](f: A => Either[ParseError, B]): Parse[B] =
-    c => self.parseFrom(c).flatMap(f)
+    c =>
+      val mark = c.absolutePos
+      self.parseFrom(c).flatMap: value =>
+        f(value).left.map(_.positionedIfDetached(c.origin, mark))
 
-  /** Prefer this parser; if it fails without consuming input, try `other`. */
+  /** Convert a successful value. Failure is attached to the start of this token. */
+  def validate[B](f: A => Either[String, B]): Parse[B] =
+    c =>
+      val mark = c.absolutePos
+      self.parseFrom(c).flatMap: value =>
+        f(value).left.map(message => c.errorAt(mark, message))
+
+  /** Sequential continuation. Does not restore this parser if the continuation fails. */
+  def flatMap[B](f: A => Parse[B]): Parse[B] =
+    c => self.parseFrom(c).flatMap(a => f(a).parseFrom(c))
+
+  def zip[B](pb: Parse[B]): Parse[(A, B)] =
+    for
+      a <- self
+      b <- pb
+    yield (a, b)
+
+  /** Run `pb` after this parser and keep `pb`'s value. */
+  def thenKeep[B](pb: Parse[B]): Parse[B] =
+    flatMap(_ => pb)
+
+  /** Run `pb` after this parser and keep this parser's value. */
+  def keepThen[B](pb: Parse[B]): Parse[A] =
+    for
+      a <- self
+      _ <- pb
+    yield a
+
+  def between[O, C](open: Parse[O], close: Parse[C]): Parse[A] =
+    open.thenKeep(self).keepThen(close)
+
+  /** Prefer this parser; if it is an empty failure, try `other`. */
   def |(other: Parse[A]): Parse[A] =
     Parse.either(self, other)
+
+  def sepBy(sep: Sep): Parse[List[A]] =
+    Parse.sepBy(self, sep)
 
   def sepBy(spec: String): Parse[List[A]] =
     Parse.sepBy(self, spec)
 
   def sepBy(spec: String, dropEmpty: Boolean): Parse[List[A]] =
     Parse.sepBy(self, spec, dropEmpty)
+
+  def sepBy1(sep: Sep): Parse[List[A]] =
+    Parse.sepBy1(self, sep)
 
   def sepBy1(spec: String): Parse[List[A]] =
     Parse.sepBy1(self, spec)
@@ -59,6 +116,25 @@ trait Parse[A]:
 
   def opt: Parse[Option[A]] =
     Parse.opt(self)
+
+  /** Horizontal-whitespace separated list (`Sep.Hws`). Not [[Word]]. */
+  def words: Parse[List[A]] =
+    Parse.words(self)
+
+  /** Comma-separated list with optional spaces/tabs around chunks (`Sep.comma`). */
+  def csv: Parse[List[A]] =
+    Parse.csv(self)
+
+  def glued: Parse[List[A]] =
+    Parse.glued(self)
+
+  /** On failure, restore the cursor and report an empty failure. */
+  def attempt: Parse[A] =
+    Parse.attempt(self)
+
+  /** On failure, report a committed failure (`|` / `.opt` will not retry). */
+  def cut: Parse[A] =
+    Parse.cut(self)
 
   def lines: Parse[List[A]] =
     Parse.lines(using self)
@@ -91,17 +167,14 @@ object Parse:
 
   private def isAsciiDigit(ch: Char): Boolean = ch >= '0' && ch <= '9'
 
+  /** Optional `+`/`-`, then digits. `+123` is accepted (`String.toIntOption`). */
   private def parseSignedIntegral[A](
       c: Cursor,
       label: String,
       convert: String => Option[A]
   ): Either[ParseError, A] =
-    val mark = c.absolutePos
-    c.skipWs()
     if c.isEmpty then
-      val e = c.error(s"expected $label")
-      c.restore(mark)
-      Left(e)
+      Left(c.error(s"expected $label"))
     else
       var end = 0
       val first = c.charAt(0)
@@ -109,9 +182,7 @@ object Parse:
       val startDigits = end
       while end < c.remaining && isAsciiDigit(c.charAt(end)) do end += 1
       if end == startDigits then
-        val e = c.error(s"expected $label, got ${Cursor.preview(c.peek(8), 8)}")
-        c.restore(mark)
-        Left(e)
+        Left(c.error(s"expected $label, got ${Cursor.preview(c.peek(8), 8)}"))
       else
         val token = c.sliceString(0, end)
         convert(token) match
@@ -119,16 +190,16 @@ object Parse:
             c.advance(end)
             Right(v)
           case None =>
-            Left(c.error(s"invalid $label: $token"))
+            val err = c.error(s"invalid $label: $token").asCommitted
+            c.advance(end)
+            Left(err)
 
-  /** Sign, digits, optional fraction, optional exponent. Stops before the next delimiter. */
+  /** Sign, digits, optional fraction, optional exponent. Stops before the next delimiter.
+    * An incomplete exponent (`1e`, `1e+`) is not part of the token — the mantissa is kept.
+    */
   private def parseDoubleToken(c: Cursor): Either[ParseError, Double] =
-    val mark = c.absolutePos
-    c.skipWs()
     if c.isEmpty then
-      val e = c.error("expected Double")
-      c.restore(mark)
-      Left(e)
+      Left(c.error("expected Double"))
     else
       var end = 0
       val first = c.charAt(0)
@@ -139,9 +210,7 @@ object Parse:
         end += 1
         while end < c.remaining && isAsciiDigit(c.charAt(end)) do end += 1
       if end == startMantissa || (end == startMantissa + 1 && c.charAt(startMantissa) == '.') then
-        val e = c.error(s"expected Double, got ${Cursor.preview(c.peek(8), 8)}")
-        c.restore(mark)
-        Left(e)
+        Left(c.error(s"expected Double, got ${Cursor.preview(c.peek(8), 8)}"))
       else
         if end < c.remaining && (c.charAt(end) == 'e' || c.charAt(end) == 'E') then
           val expMark = end
@@ -149,14 +218,16 @@ object Parse:
           if end < c.remaining && (c.charAt(end) == '+' || c.charAt(end) == '-') then end += 1
           val expDigits = end
           while end < c.remaining && isAsciiDigit(c.charAt(end)) do end += 1
-          if end == expDigits then end = expMark
+          if end == expDigits then end = expMark // "1e" / "1e+" → mantissa only
         val token = c.sliceString(0, end)
         token.toDoubleOption match
           case Some(v) =>
             c.advance(end)
             Right(v)
           case None =>
-            Left(c.error(s"invalid Double: $token"))
+            val err = c.error(s"invalid Double: $token").asCommitted
+            c.advance(end)
+            Left(err)
 
   given Parse[Int] with
     def parseFrom(c: Cursor): Either[ParseError, Int] =
@@ -176,12 +247,7 @@ object Parse:
 
   given Parse[Char] with
     def parseFrom(c: Cursor): Either[ParseError, Char] =
-      val mark = c.absolutePos
-      c.skipHSpace()
-      if c.isEmpty then
-        val e = c.error("expected char")
-        c.restore(mark)
-        Left(e)
+      if c.isEmpty then Left(c.error("expected char"))
       else
         val ch = c.charAt(0)
         c.advance(1)
@@ -190,23 +256,14 @@ object Parse:
   given Parse[Boolean] with
     def parseFrom(c: Cursor): Either[ParseError, Boolean] =
       val mark = c.absolutePos
-      c.skipWs()
       c.takeWordHere() match
-        case Left(e) =>
-          c.restore(mark)
-          Left(e)
+        case Left(e) => Left(e)
         case Right(token) =>
           token.toLowerCase match
-            case "true" | "1"  => Right(true)
-            case "false" | "0" => Right(false)
+            case "true"  => Right(true)
+            case "false" => Right(false)
             case _ =>
-              c.restore(mark)
-              Left(c.error(s"expected bool, got ${Cursor.preview(token)}"))
-
-  given Parse[Unit] with
-    def parseFrom(c: Cursor): Either[ParseError, Unit] =
-      c.skipWs()
-      Right(())
+              Left(c.errorAt(mark, s"expected bool, got ${Cursor.preview(token)}").asCommitted)
 
   // ---------------------------------------------------------------------------
   // Layer 1 — separator ladder + collection / product givens
@@ -215,6 +272,7 @@ object Parse:
   /** Strongest-to-weakest separators for type-driven `List[A]` parsing. */
   val SeparatorLadder: List[String] = Sep.Ladder.map(_.key)
 
+  /** Debug helper: the Layer-1 ladder key for `input`. Prefer [[explainSeparator]]. */
   def chooseSeparator(s: String): String =
     val core = Sep.stripTrailingLFs(Cursor.normalizeNewlines(s))
     Sep.choose(core).key
@@ -224,11 +282,11 @@ object Parse:
     val core = Sep.stripTrailingLFs(Cursor.normalizeNewlines(input))
     val selected = Sep.choose(core)
     val present = Sep.Ladder.filter:
-      case Sep.Ws            => core.exists(_.isWhitespace)
-      case Sep.Newline(_)    => core.contains("\n")
-      case Sep.Blank(_)      => core.contains("\n\n")
-      case Sep.Exact(v, _)   => core.contains(v)
-      case Sep.Glued         => false
+      case Sep.Hws            => core.exists(ch => ch == ' ' || ch == '\t')
+      case Sep.Newline(_)     => core.contains("\n")
+      case Sep.Blank(_)       => core.contains("\n\n")
+      case Sep.Exact(v, _, _) => core.contains(v)
+      case Sep.Glued          => false
     val shown = present.map(s => Cursor.preview(s.key))
     s"selected separator: ${Cursor.preview(selected.key)}\ncandidates found: [${shown.mkString(", ")}]"
 
@@ -239,7 +297,7 @@ object Parse:
     val sub = new Cursor(origin, lo, hi)
     for
       v <- p.parseFrom(sub)
-      _ <- sub.expectEnd()
+      _ <- sub.expectEndExact()
     yield v
 
   private def collectWindows[A](
@@ -268,15 +326,26 @@ object Parse:
         c.advanceToEnd()
         Right(Nil)
       else
-        val core = c.origin.substring(start, coreEnd)
-        val sep = Sep.choose(core)
-        val ranges = Sep.splitRanges(c.origin, start, coreEnd, sep)
-        collectWindows(c.origin, ranges, p, i => s"[$i]") match
+        val sep = Sep.choose(c.origin, start, coreEnd)
+        val parsed = sep match
+          case Sep.Glued =>
+            val sub = new Cursor(c.origin, start, coreEnd)
+            glued(p).parseFrom(sub) match
+              case Left(e) =>
+                Left(if e.committed || sub.absolutePos > start then e.asCommitted else e)
+              case Right(xs) =>
+                sub.expectEndExact() match
+                  case Left(e)  => Left(e.asCommitted)
+                  case Right(_) => Right(xs)
+          case _ =>
+            val ranges = Sep.splitRanges(c.origin, start, coreEnd, sep)
+            collectWindows(c.origin, ranges, p, i => s"[$i]").left.map(_.asCommitted)
+        parsed match
           case Right(xs) =>
             c.advanceToEnd()
             Right(xs)
           case Left(e) =>
-            Left(e.copy(message = s"${e.message}; ${ladderHint(sep)}"))
+            Left(e.withMessage(s"${e.message}; ${ladderHint(sep)}"))
 
   given [A](using p: Parse[A]): Parse[List[A]] = listFromLadder
 
@@ -286,20 +355,24 @@ object Parse:
   given [A](using p: Parse[A], ct: ClassTag[A]): Parse[Array[A]] =
     summon[Parse[List[A]]].map(_.toArray)
 
+  /** `List[A]` then `.toSet` — duplicate elements are dropped, not rejected.
+    * Prefer `List[A]` at the parse boundary and call `.toSet` in the day when
+    * uniqueness is part of the model (2024/05 rules).
+    */
   given [A](using p: Parse[A]): Parse[Set[A]] =
     summon[Parse[List[A]]].map(_.toSet)
 
-  private def expectWs(c: Cursor): Either[ParseError, Unit] =
+  private def expectHSpace(c: Cursor): Either[ParseError, Unit] =
     val before = c.absolutePos
-    c.skipWs()
-    if c.absolutePos == before then Left(c.error("expected whitespace"))
+    c.skipHSpace()
+    if c.absolutePos == before then Left(c.error("expected horizontal whitespace"))
     else Right(())
 
   given [A, B](using pa: Parse[A], pb: Parse[B]): Parse[(A, B)] with
     def parseFrom(c: Cursor): Either[ParseError, (A, B)] =
       for
         a <- pa.parseFrom(c)
-        _ <- expectWs(c)
+        _ <- expectHSpace(c)
         b <- pb.parseFrom(c)
       yield (a, b)
 
@@ -307,9 +380,9 @@ object Parse:
     def parseFrom(c: Cursor): Either[ParseError, (A, B, C)] =
       for
         a  <- pa.parseFrom(c)
-        _  <- expectWs(c)
+        _  <- expectHSpace(c)
         b  <- pb.parseFrom(c)
-        _  <- expectWs(c)
+        _  <- expectHSpace(c)
         c0 <- pc.parseFrom(c)
       yield (a, b, c0)
 
@@ -322,21 +395,13 @@ object Parse:
     def parseFrom(c: Cursor): Either[ParseError, (A, B, C, D)] =
       for
         a  <- pa.parseFrom(c)
-        _  <- expectWs(c)
+        _  <- expectHSpace(c)
         b  <- pb.parseFrom(c)
-        _  <- expectWs(c)
+        _  <- expectHSpace(c)
         c0 <- pc.parseFrom(c)
-        _  <- expectWs(c)
+        _  <- expectHSpace(c)
         d  <- pd.parseFrom(c)
       yield (a, b, c0, d)
-
-  given [A](using p: Parse[A]): Parse[Option[A]] with
-    def parseFrom(c: Cursor): Either[ParseError, Option[A]] =
-      val mark = c.absolutePos
-      p.parseFrom(c) match
-        case Right(v)                         => Right(Some(v))
-        case Left(_) if c.absolutePos == mark => Right(None)
-        case Left(e)                          => Left(e)
 
   // ---------------------------------------------------------------------------
   // Layer 2 — derivation entry
@@ -351,67 +416,101 @@ object Parse:
   def field[A](name: String, p: Parse[A]): Parse[A] =
     c => p.parseFrom(c).left.map(_.inField(name))
 
+  /** Optional horizontal whitespace (template `~`). */
   def softWs: Parse[Unit] =
     from: c =>
-      c.skipWs()
+      c.skipHSpace()
       Right(())
 
-  /** Template literal: pure whitespace matches one-or-more ws; a newline run
-    * requires at least as many newlines as the template (after CRLF normalize).
-    */
+  /** Exact template literal, including any whitespace as written. */
   def lit(s: String): Parse[Unit] =
     from: c =>
       if s.isEmpty then Right(())
-      else if s.forall(_.isWhitespace) then
-        val needNewlines = s.count(_ == '\n')
-        val before = c.absolutePos
-        c.skipWs()
-        if needNewlines > 0 then
-          val got = c.origin.substring(before, c.absolutePos).count(_ == '\n')
-          if got >= needNewlines then Right(())
-          else Left(c.error(s"expected whitespace ${Cursor.preview(s)}"))
-        else if c.absolutePos == before then Left(c.error("expected whitespace"))
-        else Right(())
       else c.expectLiteral(s)
 
+  def zip[A, B](pa: Parse[A], pb: Parse[B]): Parse[(A, B)] =
+    pa.zip(pb)
+
+  def thenKeep[A, B](pa: Parse[A], pb: Parse[B]): Parse[B] =
+    pa.thenKeep(pb)
+
+  def keepThen[A, B](pa: Parse[A], pb: Parse[B]): Parse[A] =
+    pa.keepThen(pb)
+
+  def between[A, O, C](p: Parse[A], open: Parse[O], close: Parse[C]): Parse[A] =
+    p.between(open, close)
+
+  /** Parse `A` in the fragment before `stop`. The stop literal is consumed even
+    * if the fragment parser fails, so a later `|` alternative is not tried.
+    */
   def valueUntil[A](stop: String)(using p: Parse[A]): Parse[A] =
     from: c =>
-      for
-        frag <- c.takeUntilWindow(stop)
-        v    <- p.parseFrom(frag)
-        _    <- frag.expectEnd()
-      yield v
+      c.takeUntilWindow(stop) match
+        case Left(e) => Left(e)
+        case Right(frag) =>
+          val parsed =
+            for
+              v <- p.parseFrom(frag)
+              _ <- frag.expectEndExact()
+            yield v
+          parsed.left.map(_.asCommitted)
 
+  /** Like [[valueUntil]], then split the fragment with `spec`. The stop literal
+    * is consumed even if the collection parser fails.
+    */
   def sepUntil[A](spec: String, stop: String)(using p: Parse[A]): Parse[List[A]] =
     from: c =>
-      for
-        frag <- c.takeUntilWindow(stop)
-        xs   <- Parse.sepBy(p, spec).parseFrom(frag)
-        _    <- frag.expectEnd()
-      yield xs
+      c.takeUntilWindow(stop) match
+        case Left(e) => Left(e)
+        case Right(frag) =>
+          val parsed =
+            for
+              xs <- Parse.sepBy(p, spec).parseFrom(frag)
+              _  <- frag.expectEndExact()
+            yield xs
+          parsed.left.map(_.asCommitted)
 
   def sepBy[A](p: Parse[A], spec: String): Parse[List[A]] =
-    sepBySep(p, parseSep(spec))
+    Sep.parseSpec(spec) match
+      case Right(sep) => sepBy(p, sep)
+      case Left(msg)  => specError(msg)
 
   def sepBy[A](p: Parse[A], spec: String, dropEmpty: Boolean): Parse[List[A]] =
-    sepBySep(p, parseSep(spec).withDropEmpty(dropEmpty))
+    Sep.parseSpec(spec) match
+      case Right(sep) => sepBySep(p, sep.withDropEmpty(dropEmpty))
+      case Left(msg)  => specError(msg)
+
+  def sepBy[A](p: Parse[A], sep: Sep): Parse[List[A]] =
+    sep match
+      case Sep.Exact("", _, _) => specError("empty separator (use Sep.Glued)")
+      case _                   => sepBySep(p, sep)
 
   def sepBy1[A](p: Parse[A], spec: String): Parse[List[A]] =
-    sepBy1Sep(p, parseSep(spec))
+    Sep.parseSpec(spec) match
+      case Right(sep) => sepBy1(p, sep)
+      case Left(msg)  => specError(msg)
 
   def sepBy1[A](p: Parse[A], spec: String, dropEmpty: Boolean): Parse[List[A]] =
-    sepBy1Sep(p, parseSep(spec).withDropEmpty(dropEmpty))
-
-  private def parseSep(spec: String): Sep =
     Sep.parseSpec(spec) match
-      case Right(sep) => sep
-      case Left(_)    => Sep.Exact(spec)
+      case Right(sep) => sepBy1Sep(p, sep.withDropEmpty(dropEmpty))
+      case Left(msg)  => specError(msg)
+
+  def sepBy1[A](p: Parse[A], sep: Sep): Parse[List[A]] =
+    sep match
+      case Sep.Exact("", _, _) => specError("empty separator (use Sep.Glued)")
+      case _                   => sepBy1Sep(p, sep)
+
+  private def specError[A](msg: String): Parse[A] =
+    from(c => Left(c.error(msg)))
 
   private def sepBy1Sep[A](p: Parse[A], sep: Sep): Parse[List[A]] =
     from: c =>
+      val mark = c.absolutePos
       sepBySep(p, sep).parseFrom(c).flatMap:
-        case Nil => Left(c.error("expected at least one element"))
-        case xs  => Right(xs)
+        case Nil =>
+          c.restore(mark)
+          Left(c.error("expected at least one element"))
+        case xs => Right(xs)
 
   private def sepBySep[A](p: Parse[A], sep: Sep): Parse[List[A]] =
     sep match
@@ -420,7 +519,9 @@ object Parse:
         from: c =>
           splitAndCollect(c, sep, i => s"[$i]")(using p)
 
-  /** Repeat `p`, skipping any whitespace between items, until the window ends. */
+  /** Repeat `p` with no separator. Newlines between items are skipped (wrapped paths).
+    * A window of only newlines is `Nil`, not an error.
+    */
   def glued[A](p: Parse[A]): Parse[List[A]] =
     from: c =>
       val out = List.newBuilder[A]
@@ -429,7 +530,7 @@ object Parse:
       var err: Option[ParseError] = None
       while continue && !c.isEmpty do
         val beforeSkip = c.absolutePos
-        c.skipWs()
+        c.skipNewlines()
         if c.isEmpty then continue = false
         else
           val mark = c.absolutePos
@@ -442,12 +543,17 @@ object Parse:
               i += 1
             case Left(e) =>
               if c.absolutePos == mark then c.restore(beforeSkip)
-              err = Some(e.inField(s"[$i]"))
+              val labeled = e.inField(s"[$i]")
+              err = Some(
+                if labeled.committed || c.absolutePos > beforeSkip then labeled.asCommitted
+                else labeled
+              )
               continue = false
       err match
         case Some(e) => Left(e)
         case None    => Right(out.result())
 
+  /** Split the remaining window, parse each range, restore the outer cursor on failure. */
   private def splitAndCollect[A](
       c: Cursor,
       sep: Sep,
@@ -463,25 +569,36 @@ object Parse:
         Right(xs)
       case Left(e) =>
         c.restore(start)
-        Left(e)
+        val started = e.committed || ranges.exists((lo, hi) => hi > lo)
+        Left(if started then e.asCommitted else e)
+
+  @targetName("linesOf")
+  def lines[A](p: Parse[A]): Parse[List[A]] =
+    lines(using p)
 
   def lines[A](using p: Parse[A]): Parse[List[A]] =
     from(c => splitAndCollect(c, Sep.Newline(dropEmpty = true), i => s"line[$i]"))
 
   def lines1[A](using p: Parse[A]): Parse[List[A]] =
     from: c =>
+      val mark = c.absolutePos
       lines.parseFrom(c).flatMap:
-        case Nil => Left(c.error("expected at least one line"))
-        case xs  => Right(xs)
+        case Nil =>
+          c.restore(mark)
+          Left(c.error("expected at least one line"))
+        case xs => Right(xs)
 
   def blocks[A](using p: Parse[A]): Parse[List[A]] =
     from(c => splitAndCollect(c, Sep.Blank(dropEmpty = true), i => s"block[$i]"))
 
   def blocks1[A](using p: Parse[A]): Parse[List[A]] =
     from: c =>
+      val mark = c.absolutePos
       blocks.parseFrom(c).flatMap:
-        case Nil => Left(c.error("expected at least one block"))
-        case xs  => Right(xs)
+        case Nil =>
+          c.restore(mark)
+          Left(c.error("expected at least one block"))
+        case xs => Right(xs)
 
   def many[A](p: Parse[A]): Parse[List[A]] =
     from: c =>
@@ -496,9 +613,9 @@ object Parse:
           case Right(v) =>
             out += v
           case Left(e) =>
-            if c.absolutePos == mark then continue = false
+            if c.absolutePos == mark && !e.committed then continue = false
             else
-              err = Some(e)
+              err = Some(e.asCommitted)
               continue = false
       err match
         case Some(e) => Left(e)
@@ -514,39 +631,104 @@ object Parse:
     from: c =>
       val mark = c.absolutePos
       p.parseFrom(c) match
-        case Right(v)                         => Right(Some(v))
-        case Left(_) if c.absolutePos == mark => Right(None)
-        case Left(e)                          => Left(e)
+        case Right(v) => Right(Some(v))
+        case Left(e) if isEmptyFailure(c, mark, e) => Right(None)
+        case Left(e) => Left(e)
 
-  /** Prefer `left`; if it fails without consuming a token, try `right`. */
+  /** Prefer `left`; if it is an empty failure, try `right`. */
   def either[A](left: Parse[A], right: Parse[A]): Parse[A] =
     from: c =>
       val mark = c.absolutePos
       left.parseFrom(c) match
         case Right(v) => Right(v)
         case Left(e1) =>
-          if c.absolutePos != mark then Left(e1)
+          if !isEmptyFailure(c, mark, e1) then Left(e1)
           else
             right.parseFrom(c) match
               case Right(v)  => Right(v)
               case Left(e2) => Left(mergeErrors(e1, e2))
 
-  private def stripExpected(msg: String): String =
-    val prefix = "expected "
-    if msg.startsWith(prefix) then msg.substring(prefix.length) else msg
+  /** Restore the cursor and report any failure as empty. */
+  def attempt[A](p: Parse[A]): Parse[A] =
+    from: c =>
+      val mark = c.absolutePos
+      p.parseFrom(c) match
+        case Right(v) => Right(v)
+        case Left(e) =>
+          c.restore(mark)
+          Left(e.asEmpty)
 
-  private def mergeErrors(e1: ParseError, e2: ParseError): ParseError =
-    val further =
-      if e2.line > e1.line || (e2.line == e1.line && e2.col > e1.col) then e2
-      else if e1.line > e2.line || (e1.line == e2.line && e1.col > e2.col) then e1
-      else e2
-    if e1.line == e2.line && e1.col == e2.col then
-      val left = stripExpected(e1.message)
-      val right = stripExpected(e2.message)
-      if left == right then further
-      else further.copy(message = s"expected one of: $left | $right")
-    else further
+  /** Report any failure as committed. */
+  def cut[A](p: Parse[A]): Parse[A] =
+    from(c => p.parseFrom(c).left.map(_.asCommitted))
 
+  /** Horizontal-whitespace separated list. Not [[Word]]. */
+  def words[A](p: Parse[A]): Parse[List[A]] =
+    p.sepBy(Sep.Hws)
+
+  /** Comma-separated list with optional spaces/tabs around every chunk. */
+  def csv[A](p: Parse[A]): Parse[List[A]] =
+    p.sepBy(Sep.comma)
+
+  /** Leaf aliases for Layer-3 composition (`Parse.int.words.lines`). */
+  def int: Parse[Int] = summon
+  def long: Parse[Long] = summon
+
+  private def isEmptyFailure(c: Cursor, mark: Int, e: ParseError): Boolean =
+    !e.committed && c.absolutePos == mark
+
+  private def expectationBody(message: String): Option[String] =
+    val oneOf = "expected one of: "
+    val expected = "expected "
+    if message.startsWith(oneOf) then Some(message.substring(oneOf.length))
+    else if message.startsWith(expected) then Some(message.substring(expected.length))
+    else None
+
+  private def splitExpectationValues(body: String): List[String] =
+    body.split("\\s*\\|\\s*").toList.map(_.trim).filter(_.nonEmpty)
+
+  private def renderExpected(values: List[String]): String =
+    values.distinct match
+      case Nil          => "expected value"
+      case List(single) => s"expected $single"
+      case many         => s"expected one of: ${many.mkString(" | ")}"
+
+  private def preferredBase(e1: ParseError, e2: ParseError): ParseError =
+    (e1.source, e2.source) match
+      case (Some(_), None) => e1
+      case (None, Some(_)) => e2
+      case _               => e1
+
+  private def chooseMoreSpecific(e1: ParseError, e2: ParseError): ParseError =
+    val base = preferredBase(e1, e2)
+    (expectationBody(e1.message), expectationBody(e2.message)) match
+      case (Some(_), None) => base.withMessage(e2.message)
+      case (None, Some(_)) => base.withMessage(e1.message)
+      case _               => base
+
+  private[parser] def betterError(
+      current: ParseError | Null,
+      next: ParseError
+  ): ParseError =
+    if current == null then next
+    else mergeErrors(current.nn, next)
+
+  private[parser] def mergeErrors(e1: ParseError, e2: ParseError): ParseError =
+    if e1.offset > e2.offset then e1
+    else if e2.offset > e1.offset then e2
+    else mergeExpectedAtSameOffset(e1, e2)
+
+  private def mergeExpectedAtSameOffset(e1: ParseError, e2: ParseError): ParseError =
+    val mergedPath = if e1.path == e2.path then e1.path else ""
+    val base = preferredBase(e1, e2)
+    (expectationBody(e1.message), expectationBody(e2.message)) match
+      case (Some(left), Some(right)) =>
+        val values = splitExpectationValues(left) ++ splitExpectationValues(right)
+        base.withMessage(renderExpected(values)).withPath(mergedPath)
+      case _ =>
+        chooseMoreSpecific(e1, e2).withPath(mergedPath)
+
+  /** Succeed if only trailing newlines remain (same rule as [[Parse.parse]]). */
   def end: Parse[Unit] =
     from(_.expectEnd())
 
@@ -556,18 +738,47 @@ object Parse:
 
   private val NumRegex = """-?\d+""".r
 
+  /** One token at the current position (`Matcher.region` + `lookingAt`).
+    * Does not search the remainder — that is [[extract]]. Empty matches are
+    * rejected (empty failure). Not part of `@fmt`.
+    */
+  def regex(pattern: Regex, expected: String): Parse[String] =
+    from: c =>
+      val m = pattern.pattern.matcher(c.origin)
+      m.region(c.absolutePos, c.limit)
+      if !m.lookingAt() then Left(c.error(s"expected $expected"))
+      else
+        val n = m.end() - m.start()
+        if n == 0 then Left(c.error(s"regex for $expected matched an empty string"))
+        else
+          val token = c.origin.substring(m.start(), m.end())
+          c.advance(n)
+          Right(token)
+
+  /** Collect every non-overlapping match of `regex` in the remaining window and
+    * parse each match as `A`. A zero-width match is an error — use a pattern
+    * that always consumes characters (`\\d+`, not `\\d*`).
+    */
   def extract[A](regex: Regex)(using p: Parse[A]): Parse[List[A]] =
     from: c =>
       val start = c.absolutePos
-      val text = c.rest
-      val ranges = regex.findAllMatchIn(text).map(m => (start + m.start, start + m.end)).toList
-      collectWindows(c.origin, ranges, p, i => s"extract[$i]") match
-        case Right(xs) =>
-          c.advanceToEnd()
-          Right(xs)
-        case Left(e) =>
-          c.restore(start)
-          Left(e)
+      val matcher = regex.pattern.matcher(c.origin)
+      matcher.region(start, c.limit)
+      val ranges = List.newBuilder[(Int, Int)]
+      var zeroWidthAt = -1
+      while matcher.find() && zeroWidthAt < 0 do
+        if matcher.end() == matcher.start() then zeroWidthAt = matcher.start()
+        else ranges += ((matcher.start(), matcher.end()))
+      if zeroWidthAt >= 0 then
+        Left(c.errorAt(zeroWidthAt, "extract regex matched an empty string"))
+      else
+        collectWindows(c.origin, ranges.result(), p, i => s"extract[$i]") match
+          case Right(xs) =>
+            c.advanceToEnd()
+            Right(xs)
+          case Left(e) =>
+            c.restore(start)
+            Left(e.asCommitted)
 
   def ints: Parse[List[Int]] = extract[Int](NumRegex)
 

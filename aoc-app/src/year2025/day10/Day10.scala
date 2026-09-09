@@ -25,7 +25,7 @@ object Lights:
 
 given Parse[Group] = Parse.ints
 
-@fmt("[{pattern}] {buttons: } {{{joltage:,}}}")
+@fmt("[{pattern}] {buttons:hws} {{{joltage:,}}}")
 case class Machine(pattern: Word, buttons: List[Group], joltage: Group) derives Parse:
   val lights: Lights = Lights(pattern.value)
 

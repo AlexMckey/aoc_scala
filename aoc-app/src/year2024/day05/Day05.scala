@@ -10,7 +10,7 @@ import scala.annotation.tailrec
 @fmt("{before}|{after}")
 case class Rule(before: Int, after: Int) derives Parse
 
-@fmt("{rules:nl}\n\n{updates:nl}")
+@fmt("{rules:line}\n\n{updates:line}")
 case class Input(rules: Set[Rule], updates: List[Vector[Int]]) derives Parse
 
 object Day05 extends Year2024Day[Input](5, "Print Queue"):

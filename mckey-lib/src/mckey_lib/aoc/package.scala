@@ -25,6 +25,8 @@ package object aoc:
     ParseError,
     Parsed,
     Rest,
+    SelfDelimited,
+    Sep,
     Word,
     fmt
   }

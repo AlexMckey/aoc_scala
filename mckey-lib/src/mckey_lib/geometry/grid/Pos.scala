@@ -3,7 +3,7 @@ package mckey_lib.geometry.grid
 import mckey_lib.{Neighbors, Pair}
 import mckey_lib.ops.IntOps.{*<, +<, -<, gcd, posMod}
 import mckey_lib.grid.Grid
-import mckey_lib.parser.{Cursor, Parse, ParseError}
+import mckey_lib.parser.{Cursor, Parse, ParseError, SelfDelimited}
 import mckey_lib.typeclasses.*
 import mckey_lib.typeclasses.given
 
@@ -245,15 +245,17 @@ object Pos:
 
   given posParse: Parse[Pos] with
     def parseFrom(c: Cursor): Either[ParseError, Pos] =
-      c.skipHSpace()
-      val paren = c.rest.startsWith("(")
-      if paren then c.advance(1)
+      val paren = c.startsWith("(")
+      if paren then
+        c.advance(1)
+        c.skipHSpace()
       for
         x <- summon[Parse[Int]].parseFrom(c)
         _ <-
           c.skipHSpace()
-          if c.rest.startsWith(",") || c.rest.startsWith(";") then
+          if c.startsWith(",") || c.startsWith(";") then
             c.advance(1)
+            c.skipHSpace()
             Right(())
           else Right(())
         y <- summon[Parse[Int]].parseFrom(c)
@@ -263,6 +265,8 @@ object Pos:
             c.expectLiteral(")")
           else Right(())
       yield Pos(x, y)
+
+  given SelfDelimited[Pos] = SelfDelimited.instance
 
   /** Extracts a Pos from "x,y", "x y", "x;y", "(x,y)", or "(x;y)" strings. */
   def unapply(s: String): Option[Pos] =

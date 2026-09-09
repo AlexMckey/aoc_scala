@@ -6,7 +6,7 @@ import year2025.Year2025Day
 
 import scala.annotation.tailrec
 
-@fmt("{rows:\n}")
+@fmt("{rows:line}")
 case class Input(rows: List[Line]) derives Parse
 
 type Problems = Seq[(Char, List[Long])]

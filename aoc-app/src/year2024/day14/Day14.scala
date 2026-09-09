@@ -8,9 +8,7 @@ import mckey_lib.syntax.*
 @fmt("p={p} v={v}")
 case class Robot(p: Pos, v: Pos) derives Parse
 
-//type Input = List[Robot]
-//given Parse[Input] = summon[Parse[Robot]].lines
-@fmt("{robots:\n}")
+@fmt("{robots:line}")
 case class Input(robots: List[Robot]) derives Parse
 
 object Day14 extends Year2024Day[Input](14, "Restroom Redoubt"):

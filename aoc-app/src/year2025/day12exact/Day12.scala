@@ -11,7 +11,7 @@ type Shape = CharGrid
 case class Region(size: Pos, counts: List[Int])
 case class Input(shapes: List[Shape], regions: List[Region])
 
-@fmt("{w}x{h}: {counts: }")
+@fmt("{w}x{h}: {counts:hws}")
 case class RawRegion(w: Int, h: Int, counts: List[Int]) derives Parse
 
 object Day12 extends Year2025Day[Input](12, "Christmas Tree Farm", "exact-cover"):

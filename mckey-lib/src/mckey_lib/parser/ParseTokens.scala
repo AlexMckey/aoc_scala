@@ -12,9 +12,11 @@ object Word:
 
   given Parse[Word] with
     def parseFrom(c: Cursor): Either[ParseError, Word] =
-      c.takeWord().map(Word(_))
+      c.takeWordHere().map(Word(_))
 
-/** One physical line, including interior spaces. The terminator is consumed, not kept. */
+/** One physical line, including interior spaces. The terminator is consumed, not kept.
+  * An empty window is an empty line, not an error.
+  */
 opaque type Line = String
 
 object Line:
@@ -56,7 +58,6 @@ object Digits:
   given Parse[Digits] with
     def parseFrom(c: Cursor): Either[ParseError, Digits] =
       val mark = c.absolutePos
-      c.skipWs()
       var i = 0
       val out = List.newBuilder[Int]
       while i < c.remaining && c.charAt(i) >= '0' && c.charAt(i) <= '9' do
@@ -70,6 +71,8 @@ object Digits:
       else
         c.advance(i)
         Right(Digits(ds))
+
+  given SelfDelimited[Digits] = SelfDelimited.instance
 
 /** `#` / `.` (and `1` / `0`) → `List[Boolean]` (`true` = `#` / `1`). */
 opaque type Bits = List[Boolean]
@@ -85,7 +88,6 @@ object Bits:
   given Parse[Bits] with
     def parseFrom(c: Cursor): Either[ParseError, Bits] =
       val mark = c.absolutePos
-      c.skipWs()
       var i = 0
       val out = List.newBuilder[Boolean]
       var done = false
@@ -106,3 +108,5 @@ object Bits:
       else
         c.advance(i)
         Right(Bits(bs))
+
+  given SelfDelimited[Bits] = SelfDelimited.instance

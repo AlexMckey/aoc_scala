@@ -2,7 +2,7 @@ package mckey_lib.geometry.grid
 
 import mckey_lib.Neighbors
 import mckey_lib.ops.IntOps.{*<, -<}
-import mckey_lib.parser.{Cursor, Parse, ParseError}
+import mckey_lib.parser.{Cursor, Parse, ParseError, SelfDelimited}
 
 /** A 3D position with integer coordinates. */
 final case class Pos3D(x: Int = 0, y: Int = 0, z: Int = 0):
@@ -136,9 +136,10 @@ object Pos3D:
 
   given pos3DParse: Parse[Pos3D] with
     def parseFrom(c: Cursor): Either[ParseError, Pos3D] =
-      c.skipHSpace()
-      val paren = c.rest.startsWith("(")
-      if paren then c.advance(1)
+      val paren = c.startsWith("(")
+      if paren then
+        c.advance(1)
+        c.skipHSpace()
       for
         x <- summon[Parse[Int]].parseFrom(c)
         _ <- expectSep(c)
@@ -152,10 +153,13 @@ object Pos3D:
           else Right(())
       yield Pos3D(x, y, z)
 
+  given SelfDelimited[Pos3D] = SelfDelimited.instance
+
   private def expectSep(c: Cursor): Either[ParseError, Unit] =
     c.skipHSpace()
-    if c.rest.startsWith(",") || c.rest.startsWith(";") then
+    if c.startsWith(",") || c.startsWith(";") then
       c.advance(1)
+      c.skipHSpace()
       Right(())
     else Left(c.error("expected ',' or ';' in Pos3D"))
 

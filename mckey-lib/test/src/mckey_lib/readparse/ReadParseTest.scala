@@ -1,5 +1,6 @@
-package mckey_lib.parser.readparse
+package mckey_lib.readparse
 
+import mckey_lib.parser.readparse.{Parser, ParserError}
 import utest.*
 
 object ReadParseTest extends TestSuite:

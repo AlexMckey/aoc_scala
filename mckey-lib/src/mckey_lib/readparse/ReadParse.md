@@ -1,7 +1,8 @@
 # ReadParse (`Parser[A]`)
 
-Legacy fragment parser in `mckey_lib.parser.readparse`: combinators, case-class
-derivation (`splitAs` / `matchedAs`), and path-bearing `ParserError`.
+Legacy fragment parser in package `mckey_lib.parser.readparse` (this directory,
+`mckey_lib/readparse/`): combinators, case-class derivation (`splitAs` /
+`matchedAs`), and path-bearing `ParserError`.
 
 Day solutions use [[mckey_lib.parser.Parse]] instead. Keep this module for
 worksheets and tests that still need `splitAs` / `matchedAs`.

@@ -10,9 +10,11 @@ object ImportBundlesTest extends TestSuite:
 
       val parsed = summon[Parse[Int]].parse("42")
       val result: EResult = 42.toRight
+      val typed = summon[Parse[Int]].sepBy(Sep.Hws).parse("1  2")
 
       assert(parsed == Right(42))
       assert(result == Right(42))
+      assert(typed == Right(List(1, 2)))
 
     test("grids bundle exports grid, geometry, givens, and grid extensions"):
       import mckey_lib.grids.*

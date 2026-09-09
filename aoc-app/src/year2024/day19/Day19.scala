@@ -5,7 +5,7 @@ import mckey_lib.syntax.*
 import mckey_lib.memo.{Cache, Memo}
 import year2024.Year2024Day
 
-@fmt("{towels:, }\n\n{designs:\n}")
+@fmt("{towels:, }\n\n{designs:line}")
 case class Input(towels: List[Word], designs: List[Word]) derives Parse
 
 object Day19 extends Year2024Day[Input](19, "Linen Layout"):

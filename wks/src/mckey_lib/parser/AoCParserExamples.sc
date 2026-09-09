@@ -26,10 +26,10 @@ val aocParserExamples = {
   @fmt("{destinationStart} {sourceStart} {length}")
   case class MapRecord(destinationStart: Long, sourceStart: Long, length: Long) derives Parse
 
-  @fmt("{from}-to-{to} map:\n{mappings:\n}")
+  @fmt("{from}-to-{to} map:\n{mappings:line}")
   case class DecodeMap(from: Word, to: Word, mappings: List[MapRecord]) derives Parse
 
-  @fmt("seeds: {seeds: }\n\n{maps:\n\n}")
+  @fmt("seeds: {seeds:hws}\n\n{maps:blocks}")
   case class Almanac(seeds: List[Long], maps: List[DecodeMap]) derives Parse
 
   val almanacInput =
