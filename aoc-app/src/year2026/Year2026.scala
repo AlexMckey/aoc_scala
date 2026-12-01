@@ -2,7 +2,7 @@ package year2026
 
 import mckey_lib.aoc.*
 import mckey_lib.aoc.given
-import year2026.day00.Day00
+import year2026.day01.Day01
 
 val YEAR = 2026
 
@@ -14,7 +14,7 @@ abstract class Year2026Day[Input](day: Int, title: String = "", alt: String = ""
 object Year2026 extends YearRunner(YEAR, summon[Config]):
   override def solutions: List[AoCSol[?]] =
     List(
-      Day00,
+      Day01,
     )
 
   @main def main(): Unit = runAll()

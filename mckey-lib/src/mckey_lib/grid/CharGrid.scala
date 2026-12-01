@@ -1,7 +1,5 @@
 package mckey_lib.grid
 
-import mckey_lib.geometry.grid.*
-
 type CharGrid = Grid[Char]
 
 object CharGrid:

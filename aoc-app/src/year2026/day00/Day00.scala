@@ -18,3 +18,14 @@ object Day00 extends Year2026Day[List[Int]](0, "Sample"):
     data.map(_.toLong).product.toRight
 
 @main def run(): Unit = Day00.runStandalone
+
+//Year 2026 Day 00: Sample
+//   === TEST: Test1 ===
+// [V] Part 1: 45
+// [V] Part 2: 362880
+//
+//=== Running on Real Data ===
+//Year 2026 Day 00: Sample
+//     Parse : [ 0.23ms |  381,37KB ]
+// [V] Part 1: [ 0.59ms |  228,82KB ] -> 120
+// [V] Part 2: [ 0.64ms |   76,29KB ] -> 20118067200
