@@ -262,7 +262,10 @@ object PosTest extends TestSuite:
         case _ => throw new Exception()
 
       assert(box.bl == Pos(-2, -1))
+      assert(box.br == Pos(3, -1))
       assert(box.ur == Pos(3, 4))
+      assert(box.ul == Pos(-2, 4))
+      assert(box.corners == List(box.bl, box.br, box.ur, box.ul))
       assert(Pos.boundingBox(Nil) == Box.Empty)
       assert(Pos.boundingBox(Iterator(Pos(3, -1), Pos(-2, 4), Pos(1, 2))) == box)
     }

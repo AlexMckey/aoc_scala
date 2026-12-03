@@ -112,6 +112,8 @@ object Box:
 
     inline def bl: Pos = bottomLeft
     inline def ur: Pos = upperRight
+    inline def br: Pos = Pos(ur.x, bl.y)
+    inline def ul: Pos = Pos(bl.x, ur.y)
     override def isEmpty: Boolean = false
     override def toString: String = s"[$bl;$ur]"
     def width: Int = ur.x - bl.x + 1
@@ -174,8 +176,6 @@ object Box:
         else Empty
 
     override def corners: List[Pos] =
-      val br = Pos(ur.x, bl.y)
-      val ul = Pos(bl.x, ur.y)
       if bl == ur then List(bl)
       else if bl.x == ur.x || bl.y == ur.y then List(bl, ur)
       else List(bl, br, ur, ul)
