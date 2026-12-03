@@ -4,6 +4,7 @@ import mckey_lib.aoc.*
 import mckey_lib.aoc.given
 import year2026.day01.Day01
 import year2026.day02.Day02
+import year2026.day03.Day03
 
 val YEAR = 2026
 
@@ -17,6 +18,7 @@ object Year2026 extends YearRunner(YEAR, summon[Config]):
     List(
       Day01,
       Day02,
+      Day03,
     )
 
   @main def main(): Unit = runAll()
