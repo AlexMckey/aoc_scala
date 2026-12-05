@@ -14,11 +14,15 @@ object Day04 extends Year2026Day[Input](4, "Perilous Pier"):
     @tailrec
     def rec(pat: String, i: Int): Boolean =
       if i >= source.length then true
-      else if source(i) == '?' then rec(pat, i + 1)
-      else if pat(i % patLen) == '?' then rec(pat.updated(i % patLen, source(i)), i + 1)
-      else if source(i) == pat(i % patLen) then rec(pat, i + 1)
-      else if source(i) != pat(i % patLen) then false
-      else false
+      else (source(i), pat(i % patLen)) match
+        case ('?', _) => rec(pat, i+1)
+        case (c, '?') => rec(pat.updated(i % patLen, source(i)), i+1)
+        case (c, p) if c == p => rec(pat, i+1)
+        case _ => false
+//      else if source(i) == '?' then rec(pat, i + 1)
+//      else if pat(i % patLen) == '?' then rec(pat.updated(i % patLen, source(i)), i + 1)
+//      else if source(i) == pat(i % patLen) then rec(pat, i + 1)
+//      else false
     rec(source.take(patLen), patLen)
 
   private def findPatternLen(s: String): Int =

@@ -1,8 +1,8 @@
 package year2026.day01
 
-import year2026.Year2026Day
 import mckey_lib.aoc.*
 import mckey_lib.syntax.*
+import year2026.Year2026Day
 
 type Input = List[Long]
 
