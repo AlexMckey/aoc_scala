@@ -15,7 +15,7 @@ enum Key derives Parse:
   @fmt("[/{d}]")
   case Div(d: Int)
   @fmt("[{d1}->{d2}]")
-  case Rep(d1: Int, d2: Int)
+  case Rep(d1: Char, d2: Char)
   @fmt("[oct]")
   case Oct
   @fmt("[bksp]")
@@ -27,21 +27,18 @@ def eval(v: Int, k: Key): Int = k match
   case Dig(d)      => if v == 0 then d else v * 10 + d
   case Mul(d)      => v * d
   case Div(d)      => v / d
-  case Rep(d1, d2) => v.toString.replace(d1.toString.head, d2.toString.head).toInt
+  case Rep(d1, d2) => v.toString.replace(d1, d2).toInt
   case Oct         => v.toOctalString.toInt
   case Bksp        => if v >= 10 then v / 10 else 0
 
 def evalProg(prog: Input): Int =
   prog.foldLeft(0)(eval)
 
-object Day05 extends Year2026Day[Input](5, "Perilous Pier", "bfs"):
+object Day05 extends Year2026Day[Input](5, "Rhythmic Factory", "bfs"):
 
   override def part1(prog: Input): EResult =
     val programs =
-      for
-        a <- prog
-        b <- prog
-        c <- prog
+      for a <- prog; b <- prog; c <- prog
       yield List(a, b, c)
     programs.map(evalProg).toSet.sum.toRight
 
@@ -63,7 +60,7 @@ object Day05 extends Year2026Day[Input](5, "Perilous Pier", "bfs"):
 //
 //=== Running on Real Data ===
 //Year 2026 Day 05 bfs: Perilous Pier
-//     Parse : [ 4.10ms |  713,76KB ]
-// [V] Part 1: [ 6.23ms |  317,25KB ] -> 21813
-// [V] Part 2: [ 60.1ms |    2,52MB ] -> 41811222
+//     Parse : [ 1.89ms |  160,95KB ]
+// [V] Part 1: [ 5.03ms |  321,88KB ] -> 21813
+// [V] Part 2: [ 39.7ms |    1,01MB ] -> 41811222
 

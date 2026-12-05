@@ -16,7 +16,7 @@ enum Key derives Parse:
   @fmt("[/{d}]")
   case Div(d: Int)
   @fmt("[{d1}->{d2}]")
-  case Rep(d1: Int, d2: Int)
+  case Rep(d1: Char, d2: Char)
   @fmt("[oct]")
   case Oct
   @fmt("[bksp]")
@@ -26,7 +26,7 @@ def eval(v: Int, k: Key): Int = k match {
   case Dig(d) => if v == 0 then d else v * 10 + d
   case Mul(d) => v * d
   case Div(d) => v / d
-  case Rep(d1, d2) => v.toString.replace(d1.toString.head, d2.toString.head).toInt
+  case Rep(d1, d2) => v.toString.replace(d1, d2).toInt
   case Oct => v.toOctalString.toInt
   case Bksp => if v >= 10 then v / 10 else 0
 }
@@ -51,7 +51,7 @@ def findAllUniqNums(keys: Input): Set[Int] =
 
 import Key.*
 
-object Day05 extends Year2026Day[Input](5, "Perilous Pier"):
+object Day05 extends Year2026Day[Input](5, "Rhythmic Factory"):
 
   override def part1(prog: Input): EResult =
     threeKeysProg(prog).map(evalProg).toSet.sum.toRight
