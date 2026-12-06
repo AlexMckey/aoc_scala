@@ -10,7 +10,7 @@ import java.nio.file.{Files, Path, Paths}
 import scala.io.Source
 import scala.util.{Try, Using}
 
-private[aoc_sol] class Loader(config: Config):
+/*private[aoc_sol] */class Loader(config: Config):
   private val AocBaseUrl = "https://adventofcode.com"
   private val SessionCookieHeader = "Cookie"
   private val UserAgentHeader = "User-Agent"

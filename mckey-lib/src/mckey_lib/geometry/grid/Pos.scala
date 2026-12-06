@@ -141,6 +141,12 @@ final case class Pos(x: Int = 0, y: Int = 0):
   /** Flips both coordinates (negation). */
   def flip: Pos = Pos(-x, -y)
 
+  /** Flips X coordinates. */
+  def flipX: Pos = Pos(-x, y)
+
+  /** Flips Y coordinates. */
+  def flipY: Pos = Pos(x, -y)
+
   /** Alias for rotL (counter-clockwise). */
   inline def ccw: Pos = rotL
 
@@ -371,6 +377,10 @@ object Pos:
             err += dx
             y0 += sy
         current
+
+  def allTransformations: List[Pos => Pos] =
+    val rots = List(0,1,2,3).map(i => (p: Pos) => p.rotL(i))
+    rots ++ rots.map(_.andThen(_.flipX))
 
   extension (p: Pos)
     /** Moves a position by one direction step. */
