@@ -7,9 +7,6 @@ import mckey_lib.syntax.*
 type Operation = (Long, Long) => Long
 type Input = List[Equation]
 
-val simpleOps: List[Operation] = List(_ + _, _ * _)
-val concat: Operation = (a, b) => s"$a$b".toLong
-
 @fmt("{res}: {args:hws}")
 case class Equation(res: Long, args: List[Long]) derives Parse:
   def check(ops: List[Operation]): Boolean =
@@ -22,6 +19,9 @@ case class Equation(res: Long, args: List[Long]) derives Parse:
     args match
       case first :: rest => rec(first, rest)
       case Nil           => false
+
+val simpleOps: List[Operation] = List(_ + _, _ * _)
+val concat: Operation = (a, b) => s"$a$b".toLong
 
 object Day07 extends Year2024Day[Input](7, "Bridge Repair"):
 
