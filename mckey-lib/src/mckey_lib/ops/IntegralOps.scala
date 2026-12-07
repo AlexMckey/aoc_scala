@@ -10,6 +10,9 @@ object IntegralOps:
     infix def cross(b: Pair[N]): N = a(0) * b(1) - b(0) * a(1)
 
   extension [N: Integral as I](n: N)
+    // /| returns both at once but calculates still separately...
+    def /!(d: N): Option[N] = if n % d == 0 then Some(n / d) else None 
+    
     /** Doubled area from Pick's theorem: `2 * interior + boundary - 2`. */
     def picks2(interior: N, boundary: N): N =
       I.fromInt(2) * interior + boundary - I.fromInt(2)
@@ -22,16 +25,16 @@ object IntegralOps:
       require(doubledArea % I.fromInt(2) == I.zero, s"Pick's theorem gives a non-integer area: $doubledArea/2")
       doubledArea / I.fromInt(2)
 
-    def lcm(list: Iterable[N]): N =
-      list.foldLeft(I.one)(lcm)
-
-    def lcm(a: N, b: N): N =
-      if a == I.zero || b == I.zero then I.zero
-      else I.abs(a / gcd(a, b) * b) // divide before multiply to reduce overflow risk
-
-    @tailrec
-    def gcd(x: N, y: N): N =
-      if y == I.zero then I.abs(x) else gcd(y, x % y)
+//    def lcm(list: Iterable[N]): N =
+//      list.foldLeft(I.one)(lcm)
+//
+//    def lcm(a: N, b: N): N =
+//      if a == I.zero || b == I.zero then I.zero
+//      else I.abs(a / gcd(a, b) * b) // divide before multiply to reduce overflow risk
+//
+//    @tailrec
+//    def gcd(x: N, y: N): N =
+//      if y == I.zero then I.abs(x) else gcd(y, x % y)
 
   /** Returns `(x, y, g)` such that `a*x + b*y = g = gcd(|a|, |b|)` (signs follow inputs). */
   def extendedGcd[N: Integral as I](a: N, b: N): (N, N, N) =
@@ -44,6 +47,17 @@ object IntegralOps:
 
     val (x, y, g) = loop(b, a, I.zero, I.one, I.one, I.zero)
     (x, y, I.abs(g))
+  
+  def gcd[A: Integral](a: A, b: A): A = extendedGcd(a, b)._3
+
+  def gcd[A: Integral](as: Iterable[A]): A = as.reduce(gcd(_, _))
+
+  def lcm[A: Integral as I](a: A, b: A): A =
+    val divisor = gcd(a, b)
+    if divisor == I.zero then I.zero
+    else I.abs(a / divisor * b) // divide before multiply to reduce overflow risk
+
+  def lcm[A: Integral](as: Iterable[A]): A = as.reduce(lcm(_, _))
 
   /** Chinese Remainder Theorem for congruences `x ≡ remainders(i) (mod moduli(i))`.
     *

@@ -14,13 +14,13 @@ object IntegralOpsTest extends TestSuite:
     }
 
     test("gcd / lcm") {
-      assert(0.gcd(54, 24) == 6)
-      assert(0.gcd(-54, 24) == 6)
-      assert(0.lcm(6, 8) == 24)
-      assert(0.lcm(0, 0) == 0)
-      assert(0.lcm(-6, 8) == 24)
-      assert(0.lcm(List(4, 6, 10)) == 60)
-      assert(0.lcm(List(0, 0, 5)) == 0)
+      assert(gcd(54, 24) == 6)
+      assert(gcd(-54, 24) == 6)
+      assert(lcm(6, 8) == 24)
+      assert(lcm(0, 0) == 0)
+      assert(lcm(-6, 8) == 24)
+      assert(lcm(List(4, 6, 10)) == 60)
+      assert(lcm(List(0, 0, 5)) == 0)
     }
 
     test("extendedGcd returns bezout coefficients") {
