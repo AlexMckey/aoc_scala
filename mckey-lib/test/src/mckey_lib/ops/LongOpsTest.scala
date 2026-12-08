@@ -34,6 +34,34 @@ object LongOpsTest extends TestSuite:
       assert(Long.MinValue.digits == 19)
     }
 
+    test("triangular / triangularRoot") {
+      assert(0L.triangular == 0L)
+      assert(1L.triangular == 1L)
+      assert(2L.triangular == 3L)
+      assert(10L.triangular == 55L)
+      assert(4294967295L.triangular == 9223372034707292160L)
+      assertThrows[ArithmeticException](4294967296L.triangular)
+      assertThrows[IllegalArgumentException]((-1L).triangular)
+
+      assert(0L.triangularRoot == 0L)
+      assert(1L.triangularRoot == 1L)
+      assert(2L.triangularRoot == 1L)
+      assert(3L.triangularRoot == 2L)
+      assert(54L.triangularRoot == 9L)
+      assert(55L.triangularRoot == 10L)
+      assert(Long.MaxValue.triangularRoot == 4294967295L)
+      assertThrows[IllegalArgumentException]((-1L).triangularRoot)
+
+      for k <- Seq(1L, 2L, 8L, 14142135L, 50000000L, 1000000000L, 4294967295L) do
+        val triangle = k.triangular
+        assert(triangle.triangularRoot == k)
+        assert((triangle - 1).triangularRoot == k - 1)
+
+      val index = 100000000000000L.triangularRoot
+      assert(index.triangular <= 100000000000000L)
+      assert((index + 1).triangular > 100000000000000L)
+    }
+
     test("gcd / lcm / modInv / big") {
       assert((18L gcd 24L) == 6L)
       assert((-18L gcd 24L) == 6L)

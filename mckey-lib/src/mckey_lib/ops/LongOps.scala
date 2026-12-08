@@ -3,7 +3,7 @@ package mckey_lib.ops
 import scala.annotation.{tailrec, targetName}
 
 object LongOps:
-  extension (self: Long)    
+  extension (self: Long)
     @targetName("posModInt")
     inline def %%(mod: Int): Int = (self %% mod.toLong).toInt
 
@@ -43,8 +43,33 @@ object LongOps:
 
       loop(self, n, 1L)
 
-    def triangular: Long = (self + 1) * self / 2
-    def triangularRoot: Long = ((Math.sqrt(8D * self + 1) - 1) / 2).floor.toLong
+    /** `k * (k + 1) / 2`. The even factor is divided out first, so the product fits whenever the result does. */
+    def triangular: Long =
+      require(self >= 0L, s"Triangular number is defined for non-negative values, got $self")
+      if (self & 1L) == 0L then Math.multiplyExact(self >> 1, self + 1)
+      else Math.multiplyExact(self, (self >>> 1) + 1L)
+
+    /** Largest `k >= 0` such that `k.triangular <= self`.
+      *
+      * A `Double` square root rounds the wrong way just below large triangular
+      * numbers, so the index is found by binary search over values whose
+      * triangular number still fits in a `Long`.
+      */
+    def triangularRoot: Long =
+      require(self >= 0L, s"Triangular root is defined for non-negative values, got $self")
+      // T(4294967295) fits in a Long; T(4294967296) does not.
+      val maxK = 4294967295L
+      val hi0 = if self < maxK then self else maxK
+
+      @tailrec
+      def search(lo: Long, hi: Long): Long =
+        if lo == hi then lo
+        else
+          val mid = lo + (hi - lo) / 2
+          if (mid + 1).triangular <= self then search(mid + 1, hi)
+          else search(lo, mid)
+
+      search(0L, hi0)
 
     inline def digits: Int =
       if self < 0 then self.toString.length - 1 else self.toString.length
