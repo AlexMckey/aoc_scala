@@ -3,7 +3,7 @@ package mckey_lib.ops
 import scala.annotation.{tailrec, targetName}
 
 object LongOps:
-  extension (self: Long)
+  extension (self: Long)    
     @targetName("posModInt")
     inline def %%(mod: Int): Int = (self %% mod.toLong).toInt
 
@@ -42,6 +42,9 @@ object LongOps:
           else loop(Math.multiplyExact(base, base), exponent >>> 1, nextResult)
 
       loop(self, n, 1L)
+
+    def triangular: Long = (self + 1) * self / 2
+    def triangularRoot: Long = ((Math.sqrt(8D * self + 1) - 1) / 2).floor.toLong
 
     inline def digits: Int =
       if self < 0 then self.toString.length - 1 else self.toString.length
