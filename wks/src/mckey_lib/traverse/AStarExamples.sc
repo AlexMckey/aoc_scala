@@ -9,7 +9,7 @@ val walls = Set(Cell(1, 1), Cell(2, 1), Cell(3, 1))
 val start = Cell(0, 0)
 val target = Cell(4, 3)
 
-def neighbors(cell: Cell): Iterable[(Cell, Int)] =
+def neighbors(cell: Cell): Iterable[Cell] =
   val candidates = List(
     Cell(cell.x + 1, cell.y),
     Cell(cell.x - 1, cell.y),
@@ -17,20 +17,17 @@ def neighbors(cell: Cell): Iterable[(Cell, Int)] =
     Cell(cell.x, cell.y - 1)
   )
 
-  candidates
-    .filter(next =>
-      next.x >= 0 && next.x < width &&
-        next.y >= 0 && next.y < height &&
-        !walls.contains(next)
-    )
-    .map(_ -> 1)
+  candidates.filter: next =>
+    next.x >= 0 && next.x < width &&
+      next.y >= 0 && next.y < height &&
+      !walls.contains(next)
 
 def manhattan(from: Cell, to: Cell): Int =
   (from.x - to.x).abs + (from.y - to.y).abs
 
-val aStar = AStar(start, target, neighbors, manhattan)
+val aStar = AStar.uniform(start, neighbors)(manhattan(_, target))
 
-println(s"Target and cost: ${aStar.search}")
-println(s"Path around walls: ${aStar.findPath}")
-println(s"Path with cumulative costs: ${aStar.findPathWithCost}")
+println(s"Target and cost: ${aStar.search(target)}")
+println(s"Path around walls: ${aStar.findPath(target)}")
+println(s"Path with cumulative costs: ${aStar.findPathWithCost(target)}")
 }

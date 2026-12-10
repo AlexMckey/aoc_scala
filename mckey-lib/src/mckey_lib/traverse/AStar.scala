@@ -1,18 +1,19 @@
 package mckey_lib.traverse
 
-import mckey_lib.NeighborsWithCost
+import mckey_lib.{Neighbors, NeighborsWithCost}
 
 import scala.collection.mutable
 
 /** Shortest-path search for graphs with non-negative edge costs.
   *
-  * The heuristic must be non-negative and zero at `target`; early target search also requires it to be admissible.
+  * `heuristic` estimates the remaining cost from a node. It must be non-negative.
+  * A search that stops at a goal also requires the heuristic to be admissible and
+  * zero on every node accepted as a goal.
   * Paths whose total cost exceeds `Int.MaxValue` are not representable and are skipped.
   */
 final class AStar[A](val start: A,
-                     val target: A,
                      private val neighbors: NeighborsWithCost[A],
-                     private val heuristic: (A, A) => Int):
+                     private val heuristic: A => Int) extends PathSearch[A]:
 
   private final case class Entry(node: A, cost: Int, estimatedTotalCost: Long)
 
@@ -31,13 +32,19 @@ final class AStar[A](val start: A,
     val candidate = current.toLong + edge
     Option.when(candidate <= Int.MaxValue)(candidate.toInt)
 
-  private def estimate(node: A, cost: Int): Long =
-    val remaining = heuristic(node, target)
-    require(remaining >= 0, s"A* requires a non-negative heuristic, got $remaining for $node")
-    if node == target then require(remaining == 0, s"A* heuristic must be zero at target, got $remaining")
-    cost.toLong + remaining
+  private def remaining(node: A): Int =
+    val value = heuristic(node)
+    require(value >= 0, s"A* requires a non-negative heuristic, got $value for $node")
+    value
 
-  private def run(stopAtTarget: Boolean, trackParents: Boolean): RunResult =
+  private def requireZero(node: A): Unit =
+    val value = remaining(node)
+    require(value == 0, s"A* heuristic must be zero at a goal, got $value for $node")
+
+  private def estimate(node: A, cost: Int): Long =
+    cost.toLong + remaining(node)
+
+  private def run(goal: Option[(A, Int) => Boolean], trackParents: Boolean): RunResult =
     val bestCost = mutable.Map[A, Int](start -> 0)
     val cameFrom = Option.when(trackParents)(mutable.Map.empty[A, A])
     val toVisit = mutable.PriorityQueue(Entry(start, 0, estimate(start, 0)))
@@ -47,7 +54,8 @@ final class AStar[A](val start: A,
       val entry = toVisit.dequeue()
 
       if bestCost.get(entry.node).contains(entry.cost) then
-        if stopAtTarget && entry.node == target then
+        if goal.exists(_(entry.node, entry.cost)) then
+          requireZero(entry.node)
           found = Some(entry.node -> entry.cost)
         else
           for (neighbor, edgeCost) <- neighbors(entry.node) do
@@ -59,34 +67,47 @@ final class AStar[A](val start: A,
 
     RunResult(found, bestCost, cameFrom)
 
-  def search: Option[(A, Int)] =
-    run(stopAtTarget = true, trackParents = false).found
+  override def search(goal: (A, Int) => Boolean): Option[(A, Int)] =
+    run(Some(goal), trackParents = false).found
 
-  def findPath: Option[List[A]] =
-    val result = run(stopAtTarget = true, trackParents = true)
+  override def search(target: A): Option[(A, Int)] =
+    requireZero(target)
+    super.search(target)
+
+  override def traverse: Map[A, Int] =
+    run(None, trackParents = false).bestCost.toMap
+
+  override def traverse(target: A): Map[A, Int] =
+    requireZero(target)
+    run(Some((node, _) => node == target), trackParents = false).bestCost.toMap
+
+  override def findPath(goal: A => Boolean): Option[List[A]] =
+    val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
-      case (Some((foundTarget, _)), Some(cameFrom)) =>
-        Some(Search.reconstructPath(foundTarget, cameFrom))
-      case _ => None
+      case (Some((foundTarget, _)), Some(cameFrom)) => Some(Search.reconstructPath(foundTarget, cameFrom))
+      case _                                        => None
 
-  def findPathWithCost: Option[List[(A, Int)]] =
-    val result = run(stopAtTarget = true, trackParents = true)
+  override def findPath(target: A): Option[List[A]] =
+    requireZero(target)
+    super.findPath(target)
+
+  override def findPathWithCost(goal: A => Boolean): Option[List[(A, Int)]] =
+    val result = run(Some((node, _) => goal(node)), trackParents = true)
     (result.found, result.cameFrom) match
       case (Some((foundTarget, _)), Some(cameFrom)) =>
         Some(Search.withCosts(Search.reconstructPath(foundTarget, cameFrom), result.bestCost))
       case _ => None
 
-  def traverse: Map[A, Int] =
-    run(stopAtTarget = false, trackParents = false).bestCost.toMap
-
-  def traverseToTarget: Map[A, Int] =
-    run(stopAtTarget = true, trackParents = false).bestCost.toMap
+  override def findPathWithCost(target: A): Option[List[(A, Int)]] =
+    requireZero(target)
+    super.findPathWithCost(target)
 
 end AStar
 
 object AStar:
-  def apply[A](start: A,
-               target: A,
-               neighbors: NeighborsWithCost[A],
-               heuristic: (A, A) => Int): AStar[A] =
-    new AStar(start, target, neighbors, heuristic)
+  def apply[A](start: A, neighbors: NeighborsWithCost[A])(heuristic: A => Int): AStar[A] =
+    new AStar(start, neighbors, heuristic)
+
+  /** Every edge returned by `neighbors` has cost 1. */
+  def uniform[A](start: A, neighbors: Neighbors[A])(heuristic: A => Int): AStar[A] =
+    new AStar(start, node => neighbors(node).map(_ -> 1), heuristic)

@@ -10,7 +10,7 @@
 | Flood fill / components | `BFS.floodFill`, `BFS.components`, multi-source `BFS.distancesFrom` |
 | Weighted Int costs | `Dijkstra(start, neighborsWithCost)` |
 | Weighted Long costs | `Dijkstra.long(start, neighbors).distanceTo(target)` → bridges to `PriorityQueue` |
-| Heuristic goal | `AStar(start, target, neighbors, heuristic)` |
+| Heuristic goal | `AStar(start, neighbors)(heuristic).search(target)` or `search(goal)`. Unit costs: `AStar.uniform` |
 | Some path / all simple paths | `DFS` / `DFS.findAllPaths` (depth ≠ shortest distance) |
 | Dependency order | `TSort` |
 
