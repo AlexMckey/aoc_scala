@@ -25,7 +25,13 @@ val intervalExamples = {
   println(s"Union: ${first.union(second)}")
   println(s"Difference first - second: ${first.difference(second)}")
   println(s"Adjacent integer intervals merge: ${first.union(touching)}")
+  println(s"first contains [2,4]: ${first.contains(Interval.closed(2, 4))}")
   println(s"[2,4] is a subset of first: ${Interval.closed(2, 4).subsetOf(first)}")
+
+  val (below, above) = first.splitBefore(4)
+  println(s"Split before 4: $below and $above")
+  println(s"At most 4: ${first.atMost(4)}")
+  println(s"Canonical (1, 5): ${Interval.open(1, 5).canonical}")
 
   println("\n=== Normalized interval sets ===")
 
@@ -45,8 +51,9 @@ val intervalExamples = {
   println(s"Union with blocked: ${occupied ++ blocked}")
   println(s"Intersection with blocked: ${occupied.intersection(blocked)}")
   println(s"Difference from blocked: ${occupied.difference(blocked)}")
-  println(s"Complement inside $universe: ${IntervalSet.complement(occupied, universe)}")
-  println(s"Span: ${IntervalSet.span(occupied)}")
+  println(s"Complement inside $universe: ${occupied.complement(universe)}")
+  println(s"Span: ${occupied.span}")
+  println(s"Holes: ${occupied.holes}")
 
   println("\n=== Overflow-safe length ===")
 

@@ -7,7 +7,21 @@ case class IntervalSet private (private val intervals: List[Interval]) derives C
   def nonEmpty: Boolean = intervals.nonEmpty
   def size: Int = intervals.length
   def length: Long = intervals.foldLeft(0L)((total, interval) => Math.addExact(total, interval.length))
+  def lengthBig: BigInt = intervals.foldLeft(BigInt(0))((total, interval) => total + interval.lengthBig)
   def contains(point: Long): Boolean = intervals.exists(_.contains(point))
+
+  /** The normalized component that contains `point`, if any. */
+  def componentAt(point: Long): Option[Interval] =
+    @tailrec
+    def loop(rem: List[Interval]): Option[Interval] = rem match
+      case Nil => None
+      case head :: tail =>
+        head.relationTo(point) match
+          case RelativePosition.Inside => Some(head)
+          case RelativePosition.After => loop(tail)
+          case RelativePosition.Before => None
+
+    loop(intervals)
 
   def add(interval: Interval): IntervalSet =
     if interval.isEmpty then this else IntervalSet.merge(interval :: intervals)
@@ -44,10 +58,54 @@ case class IntervalSet private (private val intervals: List[Interval]) derives C
     if delta == 0L then this
     else IntervalSet.fromList(intervals.map(_.shift(delta)))
 
+  /** Maps every bound `p` to `origin - p`. Components come back in ascending order. */
+  def reflect(origin: Long): IntervalSet =
+    IntervalSet.fromList(intervals.map(_.reflect(origin)))
+
+  /** Points `< point` on the left, points `>= point` on the right. */
+  def splitBefore(point: Long): (IntervalSet, IntervalSet) = splitEach(_.splitBefore(point))
+
+  /** Points `<= point` on the left, points `> point` on the right. */
+  def splitAfter(point: Long): (IntervalSet, IntervalSet) = splitEach(_.splitAfter(point))
+
+  /** Components restricted to points `< point`. */
+  def below(point: Long): IntervalSet = splitBefore(point)._1
+
+  /** Components restricted to points `<= point`. */
+  def atMost(point: Long): IntervalSet = splitAfter(point)._1
+
+  /** Components restricted to points `>= point`. */
+  def atLeast(point: Long): IntervalSet = splitBefore(point)._2
+
+  /** Components restricted to points `> point`. */
+  def above(point: Long): IntervalSet = splitAfter(point)._2
+
+  /** Gaps between successive components. The exterior outside [[span]] is not included. */
+  def holes: IntervalSet =
+    val gaps = intervals.zip(intervals.tail).flatMap { (left, right) => left.gap(right) }
+    IntervalSet.fromList(gaps)
+
+  /** `universe` with this set removed. An empty universe yields an empty set. */
+  def complement(universe: Interval): IntervalSet =
+    if universe.isEmpty then IntervalSet.empty
+    else if isEmpty then IntervalSet.single(universe)
+    else intervals.foldLeft(IntervalSet.single(universe))((acc, interval) => acc.remove(interval))
+
+  /** Smallest interval covering every component, including holes. `None` when this set is empty. */
+  def span: Option[Interval] =
+    if isEmpty then None
+    else (intervals.head, intervals.last) match
+      case (NonEmpty(low, _), NonEmpty(_, high)) => Some(NonEmpty(low, high))
+      case _ => None
+
   def toList: List[Interval] = intervals
   def toVector: Vector[Interval] = intervals.toVector
   def iterator: Iterator[Interval] = intervals.iterator
-  override def toString: String = if isEmpty then "∅" else intervals.mkString("{", ", ", "}")
+  override def toString: String = if isEmpty then "{}" else intervals.mkString("{", ", ", "}")
+
+  private def splitEach(split: Interval => (Interval, Interval)): (IntervalSet, IntervalSet) =
+    val (lefts, rights) = intervals.map(split).unzip
+    (IntervalSet.fromList(lefts), IntervalSet.fromList(rights))
 
 object IntervalSet:
   val empty: IntervalSet = IntervalSet(List.empty)
@@ -74,15 +132,8 @@ object IntervalSet:
 
       IntervalSet(loop(sorted, List.empty))
 
-  def complement(set: IntervalSet, universe: Interval): IntervalSet =
-    if universe.isEmpty then empty
-    else if set.isEmpty then single(universe)
-    else set.intervals.foldLeft(single(universe))((acc, i) => acc.difference(single(i)))
+  def complement(set: IntervalSet, universe: Interval): IntervalSet = set.complement(universe)
 
-  def span(set: IntervalSet): Option[Interval] =
-    if set.isEmpty then None
-    else (set.intervals.head, set.intervals.last) match
-      case (NonEmpty(l, _), NonEmpty(_, h)) => Some(NonEmpty(l, h))
-      case _ => None
+  def span(set: IntervalSet): Option[Interval] = set.span
 
   def apply(intervals: Interval*): IntervalSet = fromList(intervals.toList)
