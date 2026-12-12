@@ -44,6 +44,6 @@ object `aoc-app` extends CommonScalaModule {
 }
 
 object wks extends CommonScalaModule {
-  def moduleDeps = Seq(`mckey-lib`)
+  def moduleDeps = Seq(`mckey-lib`, `aoc-app`)
   def mvnDeps = Seq(mvn"org.scala-lang.modules::scala-parallel-collections:1.2.0")
 }

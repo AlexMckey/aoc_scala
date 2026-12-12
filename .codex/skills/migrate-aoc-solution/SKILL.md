@@ -148,7 +148,7 @@ Keep production solution parsers concise. Do not add extra validation branches,
 custom parser errors, or defensive error messages to the main solution when the
 puzzle input shape and parser combinators already constrain the data enough.
 Put exploratory parser checks and stricter validation experiments in the
-day-local `.sc` worksheet instead.
+day worksheet under `wks/src/yearYYYY/` instead.
 
 Try, in order:
 
@@ -195,7 +195,7 @@ When the legacy day contains a `.sc` worksheet, migrate it alongside the
 solution to:
 
 ```text
-aoc-app/src/yearYYYY/dayDD/dayDD.sc
+wks/src/yearYYYY/dayDD/dayDD.sc
 ```
 
 Preserve useful experiments, sample data, parser exploration, and algorithm
@@ -210,19 +210,19 @@ runners from a worksheet.
 Treat worksheet changes as part of the approval proposal. Before editing,
 briefly state which experiments will be retained, removed, or replaced.
 
-Mill does not validate these day-local scripts. Compile the migrated worksheet
+Mill does not validate these worksheets. Compile the migrated worksheet
 explicitly with Scala CLI:
 
 ```powershell
-scala-cli compile mckey-lib/src aoc-app/src/yearYYYY/dayDD/dayDD.sc --scala 3.8.4 --server=false --dependency "org.scala-lang.modules::scala-parallel-collections:1.2.0"
+scala-cli compile mckey-lib/src aoc-app/src wks/src/yearYYYY/dayDD/dayDD.sc --scala 3.8.4 --server=false --dependency "org.scala-lang.modules::scala-parallel-collections:1.2.0"
 ```
 
 On this repository, always pass a workspace under ignored build output so
-Scala CLI never writes `.scala-build` under `mckey-lib/src` or `aoc-app/src`
-where Mill would later compile generated worksheet code:
+Scala CLI never writes `.scala-build` under `mckey-lib/src`, `aoc-app/src`, or
+`wks/src` where Mill would later compile generated worksheet code:
 
 ```powershell
-scala-cli compile --workspace out/scala-cli-yearYYYY-dayDD mckey-lib/src aoc-app/src/yearYYYY/dayDD/dayDD.sc --scala 3.8.4 --server=false --dependency "org.scala-lang.modules::scala-parallel-collections:1.2.0"
+scala-cli compile --workspace out/scala-cli-yearYYYY-dayDD mckey-lib/src aoc-app/src wks/src/yearYYYY/dayDD/dayDD.sc --scala 3.8.4 --server=false --dependency "org.scala-lang.modules::scala-parallel-collections:1.2.0"
 ```
 
 If the worksheet intentionally imports production day types, include the

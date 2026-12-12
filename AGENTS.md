@@ -90,8 +90,8 @@ This root is configured by the AoC `Config.dataDir`. Never copy or commit puzzle
 inputs into the repository.
 
 Production AoC solution parsers should stay concise and assume valid puzzle input.
-Keep malformed-input validation and exploratory parser checks only in the day-local
-`.sc` worksheet.
+Keep malformed-input validation and exploratory parser checks only in the day's
+worksheet under `wks/src/yearYYYY/`.
 
 ## IntelliJ IDEA
 
@@ -113,6 +113,7 @@ Worksheets are prototypes rather than production tests.
 
 - Store reusable library examples under `wks/src/mckey_lib/<package>/`.
 - Name them `*Examples.sc`.
+- Store Advent of Code worksheets under `wks/src/yearYYYY/`, keeping the day folder.
 - Run them in IntelliJ with the `wks` module classpath.
 - Do not commit generated worksheet output.
 - Move reusable behavior into `mckey-lib/src` and cover it under
