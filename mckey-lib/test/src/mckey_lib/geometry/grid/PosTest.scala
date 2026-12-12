@@ -384,6 +384,13 @@ object PosTest extends TestSuite:
       assert(!Dir.NE.isAxis)
     }
 
+    test("Dir.name returns the canonical direction name") {
+      assert(Dir.values.map(_.name) == Vector("Stand", "N", "NE", "E", "SE", "S", "SW", "W", "NW"))
+      assert(Dir.fromChar('^').name == "N")
+      assert(Dir.fromChar('U').name == "N")
+      assert(Dir.fromChar('v').name == "S")
+    }
+
     test("dirOrdering sorts directions in Dir.values order") {
       import Dir.given
 

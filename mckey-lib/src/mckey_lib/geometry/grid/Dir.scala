@@ -123,6 +123,21 @@ object Dir:
     /** True for NE, SE, SW, or NW. */
     def isDiag: Boolean  = d == NE || d == SE || d == SW || d == NW
 
+    /** Canonical name: Stand, N, NE, E, SE, S, SW, W, or NW.
+      * Parser aliases such as `^` and `U` still name as `N`.
+      */
+    def name: String = d match
+      case Stand => "Stand"
+      case N     => "N"
+      case NE    => "NE"
+      case E     => "E"
+      case SE    => "SE"
+      case S     => "S"
+      case SW    => "SW"
+      case W     => "W"
+      case NW    => "NW"
+      case other => throw IllegalArgumentException(s"Invalid Dir: ${other.offset}")
+
 /** Common direction groups for neighbor traversal. */
 object Dirs:
   import Dir.*
