@@ -20,6 +20,7 @@ import year2026.day09array.Day09 as Day09Array
 import year2026.day09deduce.Day09 as Day09Deduce
 import year2026.day10.Day10
 import year2026.day10bucket.Day10 as Day10Bucket
+import year2026.day12.Day12
 
 val YEAR = 2026
 
@@ -49,6 +50,7 @@ object Year2026 extends YearRunner(YEAR, summon[Config]):
       Day09Deduce,
       Day10,
       Day10Bucket,
+      Day12,
     )
 
   @main def main(): Unit = runAll()
