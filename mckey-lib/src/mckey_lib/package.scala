@@ -4,6 +4,7 @@ import scala.annotation.targetName
   *
   * Prefer focused import bundles in day code:
   *   - `import mckey_lib.aoc.*`
+  *   - `import mckey_lib.ebc.*`
   *   - `import mckey_lib.grids.*` / `import mckey_lib.grids.given`
   *   - `import mckey_lib.algo.*`
   *   - `import mckey_lib.syntax.*`
