@@ -30,14 +30,12 @@ Use UTF-8 for source and documentation.
 - `mckey-lib/src/` — reusable library and site-specific solution infrastructure.
 - `mckey-lib/test/src/` — reusable library tests.
 - `aoc-app/src/` — Advent of Code solutions grouped by year and day.
+- `ebc-app/src/` — Everybody Codes solutions grouped by event and quest (`e2024/q01/Quest01.scala`).
 - `wks/src/mckey_lib/` — reusable library worksheets and experiments.
 - `.agents/` — specialized agent instructions.
 - `.codex/skills/` — repository-local Codex skills.
 - `build.mill` — Mill build definition.
 - `mill.bat` — Windows Mill launcher.
-
-Future Everybody Codes solutions should use a separate `ebc-app` module depending on
-`mckey-lib`.
 
 Generated output and IDE artifacts must stay out of git:
 
@@ -51,6 +49,7 @@ Generated output and IDE artifacts must stay out of git:
 ```powershell
 .\mill.bat mckey-lib.test
 .\mill.bat aoc-app.compile
+.\mill.bat ebc-app.compile
 ```
 
 Run Advent of Code entrypoints:
@@ -62,6 +61,14 @@ Run Advent of Code entrypoints:
 .\mill.bat aoc-app.runMain year2025.day02.run
 .\mill.bat aoc-app.runMain year2025.day03.run
 .\mill.bat aoc-app.runMain year2026.day00.run
+```
+
+Run Everybody Codes entrypoints:
+
+```powershell
+.\mill.bat ebc-app.runMain e2024.main
+.\mill.bat ebc-app.runMain e2024.q01.run
+.\mill.bat ebc-app.runMain e2024.q02.run3
 ```
 
 Keep per-day entrypoints at package level:
@@ -89,6 +96,21 @@ d:\YandexDisk\Devs\AoC\AoCInput\2019\day06.txt
 This root is configured by the AoC `Config.dataDir`. Never copy or commit puzzle
 inputs into the repository.
 
+On Windows, Everybody Codes inputs are stored outside the repository, one file per part:
+
+```text
+d:\YandexDisk\Devs\EBC\Input\everybody_codes_e<year>_q<quest>_p<part>.txt
+```
+
+Example:
+
+```text
+d:\YandexDisk\Devs\EBC\Input\everybody_codes_e2024_q01_p1.txt
+```
+
+This root is configured by the Everybody Codes `Config.dataDir`. `EBC_DATA_DIR` overrides it.
+Never copy or commit these inputs into the repository.
+
 Production AoC solution parsers should stay concise and assume valid puzzle input.
 Keep malformed-input validation and exploratory parser checks only in the day's
 worksheet under `wks/src/yearYYYY/`.
@@ -103,6 +125,7 @@ Use these modules:
 - `mckey-lib`
 - `mckey-lib.test`
 - `aoc-app`
+- `ebc-app`
 - `wks`
 
 Do not commit `.idea/` or `*.iml`.
@@ -130,7 +153,7 @@ scala-cli run mckey-lib/src wks/src/mckey_lib/traverse/TSortExamples.sc --scala 
 ## Core Library Areas
 
 - `mckey_lib.aoc_sol` — Advent of Code solution model, execution, input, and output.
-- `mckey_lib.ebc_sol` — reserved for Everybody Codes solution infrastructure.
+- `mckey_lib.ebc_sol` — Everybody Codes solution model. A quest declares each available part, and each part has its own input file and `Input` type. `part2` and `part3` wait until their statements exist. `AutoParse` and timing metrics are shared with `aoc_sol`.
 - `mckey_lib.parser` — parsing primitives and combinators.
 - `mckey_lib.geometry.grid` — integer/grid geometry.
 - `mckey_lib.geometry.math` — continuous geometry.
@@ -171,6 +194,13 @@ For Advent of Code solutions:
 - keep samples near the solution using `TestCase`;
 - keep verified real answers in `expected`;
 - run the affected `aoc-app` entrypoint.
+
+For Everybody Codes solutions:
+
+- keep each part's samples on that part using `PartTest`;
+- keep verified real answers in that part's `expected`;
+- register the quest in the event `Year20xx.quests`;
+- run the affected `ebc-app` entrypoint.
 
 ## Review Conventions
 
